@@ -3,7 +3,7 @@ name: blender-3view-anime-modeling
 description: Use when creating or refining stylized anime characters in Blender 5.x from character art or turnaround sheets, including reference preparation, modular modeling, fixed orthographic comparisons, and iterative likeness review.
 ---
 
-# Blender Stylized Anime Modeling Pipeline (V4.4 — Reference-Driven Iteration)
+# Blender Stylized Anime Modeling Pipeline (V4.5 — Reference-Driven Iteration)
 
 ## Overview
 
@@ -158,7 +158,7 @@ These are work milestones, **not a seven-round limit or an automatic likeness pa
 
 1. Keep supplied official art unchanged in `refs/`; label generated callouts separately and never let an unapproved generated sheet overrule the canon source. If supplied views conflict, record the conflict and ask which source controls before changing that feature.
 2. Render front, side, and back from the fixed orthographic QA cameras at the same pose and framing each round. Save each round to a new immutable path such as `renders/iter_08/` and `qa/iter_08/`; do not replace the prior evidence.
-3. Run `scripts/compare_turnaround.py` on the three registered views. It writes per-view overlays, magnified head reviews, full/head silhouette IoU, boundary error, scale/proportion ratios, and optional landmark errors. Inspect the images; silhouette measurements locate differences but do not judge facial identity by themselves.
+3. Run `scripts/compare_turnaround.py` on **all required views (`front`, `side`, `back`, plus `front45`/`back45` when available)**. It writes per-view 4-panel head close-ups (`{view}_head_comparison.png` with a **50% Ghost Overlay**), `{view}_head_overlay.png`, `Head 18% IoU`, `Head Lineart F1`, full/head silhouette IoU, boundary error, scale/proportion ratios, and optional landmark errors. Inspect every overlay; silhouette IoU alone never certifies facial likeness.
 
    ```bash
    python scripts/compare_turnaround.py \
@@ -181,7 +181,14 @@ These are work milestones, **not a seven-round limit or an automatic likeness pa
    Pass it with `--landmarks qa/landmarks.json`. The helper normalizes point error by character height and emits the paired residuals.
 4. Before editing, write a short mismatch list ordered by impact: identity/face, head and hair silhouette, body proportions, outfit silhouette, then small details. Each item names the view, reference evidence, measured or observed difference, and the Blender module/object likely responsible. Change one coherent group at a time so the next render can confirm whether it helped.
 5. Re-render the changed view set and compare against the same authoritative references. Keep the previous `.blend`, render, and report as an immutable checkpoint. If a change worsens a critical match, return to the last checkpoint in the isolated project and try a narrower correction.
-6. **Acceptance gate:** do not claim the character is restored while any visible identity-critical mismatch remains. Require all authoritative views to be reviewed, critical facial/proportion/silhouette differences to be resolved or explicitly accepted by the user, and the final registered overlays plus unresolved-difference log to be included in the handoff. No generic IoU number or technical mesh/export check can substitute for that visual gate.
+6. **1:1 Head Acceptance Gate (Triple Hard Gate + 4 Redlines — NEVER Front-Only Pass):**
+   - **Multi-View Authority:** Official `front`, `side`, and `back` views must ALL pass quantitative + 50% ghost-overlay review (`Head 18% IoU ≥ 0.92` for front/side and `≥ 0.88` for back as a *necessary* diagnostic floor, never sufficient on its own); `45°`/`135°` and top-down crown views must also be checked for 3D cheek/eye-socket volume and zero flat-card artifacts.
+   - **4 Automatic-Fail Head Redlines** (any single violation = immediate rework, even if IoU > 0.90):
+     1. **Eye Curvature, Dual Highlights & Expression Mood:** Exact upper/lower lid arc, eye openness/roundness, iris dual specular highlights, and brow-to-eye vertical spacing matching the canon art (never squinted/slanted when the art is wide/neutral).
+     2. **Bangs Sharpness & Brow/Eye Clearance:** Fine, separated pointed strands with clear negative-space gaps showing the brows/eyelids behind them (never a thick chunky V-slab or blunt tips).
+     3. **Lower Hair Tip Direction:** Cheek/jaw-framing tips must curl smoothly in the exact direction of the canon drawing (inward hug vs outward flip — never bell-bottom outward flare).
+     4. **Crisp Anime Ink Lineart:** Sharp, uniform dark ink contours around jaw, nose/mouth, and internal hair-strand separations (no muddy/blurred soft-clay edges).
+   - **Final Handoff:** Do not claim likeness acceptance until all authoritative + multi-angle head overlays pass visual review or the user explicitly signs off on any remaining delta.
 
 When the character still does not resemble the reference, do not compensate with more detail, polish, or rigging. Return to the largest silhouette and face mismatches, revise the geometry or reference registration, and repeat the loop. If the available views cannot determine a feature, mark it uncertain instead of inventing a confident reconstruction.
 
@@ -192,7 +199,7 @@ When the character still does not resemble the reference, do not compensate with
 Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / Antigravity session:
 
 ```text
-这是一项独立的「端到端二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.4）技能规范，以参考还原度为先。
+这是一项独立的「端到端二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.5）技能规范，以参考还原度为先。
 
 一、输入原画与前置参考包验收闸门（Stage -1，严禁瞎猜！）
 - 原始基准原画：`<工作目录>/refs/canon_source.*`（角色：`<角色名称>`，目标身高 `<如 1.62m>`）
@@ -215,7 +222,13 @@ Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / 
 4. 【3D 表情形态键】严格对照已验收的 `refs/expressions_ref.png` 制作 glTF/VRM 兼容 Shape Keys（`Basis / Blink / Blink_L / Blink_R / Joy / Shy / Sorrow / Angry / Surprised / Vrc_A-I-U-E-O`），渲染 `08_expressions_sheet.png` 逐格核对且零眼球穿模。
 5. 【标准骨架 + 碰撞体 + 二级物理随动】绑定 A-Pose 人形骨架 + 标准化二级物理链（`J_Sec_Hair_L/R/B_*`、`J_Sec_Skirt_01..12`、`J_Sec_Ribbon_*`）+ `Pin_*` 渐变权重组 + 腿部/躯干碰撞胶囊（`Col_Thigh_L/R`、`Col_Torso`），渲染 `07_physics_sway.png` 验证飘动零穿模。
 
-三、按验收结果持续迭代与最终交付
-按 `iter_01`（比例）→ `iter_02`（服饰细节）→ `iter_03`（三层雕塑发+手部特写）→ `iter_04`（3/4 立体脸+法线球+睫毛+刘海投影）→ `iter_05`（6 类分层材质）→ `iter_06`（3D 表情表 `08_expressions_sheet.png`）→ `iter_07`（骨骼物理）推进这些工作重点；轮数不限。每轮都用相同正交相机和官方参考图对齐比较，列出最大差异，修正后重渲染。只在所有关键身份、比例和轮廓差异解决或由我明确接受后，才可报告还原验收通过。输出最终 `.blend`、`.glb`、所有视图比较图和未解决差异清单。
+三、头部「1:1 绝对还原」三重硬门禁与持续迭代交付
+1. 【多视角协同卡关】禁止只看正面放行！官方 `front / side / back` 三视图全部进硬门禁（`Head 18% IoU` 正/侧 `≥ 0.92`、背 `≥ 0.88` 仅作最低门槛）；`45° / 135°` 半圈与头顶俯视必检立体过渡、眼窝不凹陷、后发不扁塌。
+2. 【头部四条一票否决红线】（即使轮廓 IoU > 0.90，犯任意一条即打回重修）：
+   - **眼型神态与双高光**：上/下眼睑弧度、圆润度、眉眼间距与虹膜高光必须忠于原画（严禁把圆眼压成斜扁半睁眼）；
+   - **刘海碎发锐度与透眉间距**：眼前刘海必须保留纤细尖锐的分缕空隙并透出眉毛/上眼睑，严禁厚重实心发片；
+   - **下摆发尾收束方向**：贴脸发尾严格按原画方向收尖内扣或外翘，严禁无端喇叭口外翻；
+   - **二次元锐利黑线描边**：下颌线、五官与发丝内部分缕必须具备均匀锐利的动画黑线稿，严禁发糊发闷。
+3. 【持续迭代】按 `iter_01`（比例）→ `iter_02`（服饰细节）→ `iter_03`（三层雕塑发+手部特写）→ `iter_04`（3/4 立体脸+法线球+睫毛+刘海投影）→ `iter_05`（6 类分层材质）→ `iter_06`（3D 表情表 `08_expressions_sheet.png`）→ `iter_07`（骨骼物理）推进，轮数不限。每轮必跑 `compare_turnaround.py` 生成 **50% 半透明叠图（`{view}_head_overlay.png`）与 4 格头部对比图**，逐条消差异后再渲染。只在正/侧/背 + 45°/135° 头部特写均通过三重门禁或由我明确签字放行后，才可报告验收通过。
 交付：`renders/final/01..08.png`（全 8 张）、可编辑 `<角色名>_master.blend`、以及正脸朝前（`+Z`）、脚底归零（`Z=0`）、完整保留骨骼/形态键/分层 PBR 通道的高清 `<角色名>_master.glb`。
 ```
