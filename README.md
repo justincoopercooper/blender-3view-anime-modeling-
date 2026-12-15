@@ -1,6 +1,6 @@
 # blender-3view-anime-modeling
 
-A reference-driven **V4.3 Agent Skill** (compatible with **Codex**, **Claude Code**, and **Antigravity**) for modeling stylized anime characters in Blender 5.x, with an explicit compare-correct-render loop against supplied artwork.
+A reference-driven **V4.4 Agent Skill** (compatible with **Codex**, **Claude Code**, and **Antigravity**) for modeling stylized anime characters in Blender 5.x, with an explicit compare-correct-render loop against supplied artwork.
 
 The skill covers approved reference preparation, modular Blender construction, layered anime materials, shape keys, and rigging. Each modeling round uses fixed orthographic turnaround cameras and the comparison helper to create registered overlays, magnified head reviews, silhouette metrics, and optional landmark residuals. Metrics diagnose differences; visual review against the authoritative art remains the acceptance gate.
 
@@ -8,7 +8,7 @@ The skill covers approved reference preparation, modular Blender construction, l
 
 ```text
 blender-3view-anime-modeling/
-├── SKILL.md                      # V4.3 modeling and reference-validation workflow
+├── SKILL.md                      # V4.4 modeling and reference-validation workflow
 ├── README.md                     # Overview & installation
 └── scripts/
     ├── slice_turnaround.py       # Pixel-aligned front/side/back turnaround slicer

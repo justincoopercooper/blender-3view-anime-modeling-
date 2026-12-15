@@ -3,7 +3,7 @@ name: blender-3view-anime-modeling
 description: Use when creating or refining stylized anime characters in Blender 5.x from character art or turnaround sheets, including reference preparation, modular modeling, fixed orthographic comparisons, and iterative likeness review.
 ---
 
-# Blender Stylized Anime Modeling Pipeline (V4.3 — Reference-Driven Iteration)
+# Blender Stylized Anime Modeling Pipeline (V4.4 — Reference-Driven Iteration)
 
 ## Overview
 
@@ -29,26 +29,28 @@ If you only have 1–2 illustrations or lack back/3/4 angles, hair crown/whorl, 
 1. **Tool Priority**:
    - **Primary (Preferred)**: Use **`$gpt-image-playground`** (`gpt-image-playground generate ... --image <canon_source> --aspect-ratio 16:9 --resolution 2K --output <workdir>/refs/`). Keep the user's GPT Image Playground desktop app running and run generation in background.
    - **Secondary (Fallback)**: Fall back to **`$codex-image2`** (`gpt-image-2` API) if GPT Image Playground is closed or unavailable (or another character-consistent img2img generator when running outside Codex).
-2. **Multi-Component Multi-View Packing Rule**:
-   - **Never generate 1 separate image per tiny component** (wastes credits and causes palette/proportion drift).
-   - **Never cram 20+ tiny views into 1 image** (hands, buckles, and hair crowns lose crispness).
-   - **Optimal Production Packing**: Group related components into **2 neatly gridded Multi-View Component Breakdown Sheets (6–10 orthographic views per sheet, zero perspective distortion)**, keeping the entire Stage -1 pack at **3–4 sheets total** (only **3 sheets** when an official 3-view turnaround already exists).
+2. **Multi-View Coverage & Packing Rules (5-View Half-Circle Default / Dual-Sheet 8-View Conditional)**:
+   - **Never cram 8 full-body figures into 1 single image** (each figure drops to ~250px width, breaking faces and horizontal guides), and **never generate a full-body bottom-up view** (low modeling value and prone to AI distortion/filtering).
+   - **Symmetrical Characters (Default — 5-View Half-Circle `refs/turnaround_5view.png`)**: `0° Front / 45° Front 3/4 / 90° Side / 135° Back 3/4 / 180° Back` covers the full 360° with Blender's `Mirror` modifier while closing the `135°` back-hair/shoulder transition blind spot and avoiding fake AI left-right asymmetry.
+   - **Asymmetric Characters Only (Conditional — Dual 4-View Sheets = Crisp 8-View)**: Only when the character has explicit left/right asymmetry (e.g., side ponytail, single pauldron, asymmetric cape/sleeve/weapon), split into **2 crisp 4-view sheets**: `refs/turnaround_8view_a.png` (`0° / 45°L / 90°L / 135°L`) + `refs/turnaround_8view_b.png` (`180° / 135°R / 90°R / 45°R`).
+   - **Top / Bottom Views at Component Level Only**: Place **Top-Down (Head Crown/Whorl + Shoulders/Collar)** and **Bottom-Up (Footwear Soles / Hat Underside / Prop Base)** inside the 2 neatly gridded Multi-View Component Breakdown Sheets (6–10 orthographic views per sheet) rather than 1 separate image per tiny component.
 
-### 1. Sheet 1 — 全身 4 视角 A-Pose 正交设定图 (`refs/turnaround_4view.png`) *(已有官方三视图可复用)*
+### 1. Sheet 1 — 全身 5 视角半圈 A-Pose 正交设定图 (`refs/turnaround_5view.png`) *(已有官方三视图可复用并仅补 45°/135°；非对称角色拆双图 8 视角)*
 ```text
-严格以附带的原始角色原画为唯一基准，绘制同一角色的 4 视角高精度角色设定图（从左到右：背面 Back、正面 Front、正侧面 90° Side、3/4 英雄视角 Three-Quarter），用于 3D 建模正交蓝图（orthographic view, no perspective distortion）。
+严格以附带的原始角色原画为唯一基准，绘制同一角色的 5 视角半圈高精度角色设定图（从左到右严格按角度排列：0° 正面 Front、45° 斜前 Front Three-Quarter、90° 正侧面 Side、135° 斜后 Back Three-Quarter、180° 正背面 Back），用于 3D 建模正交蓝图（orthographic view, no perspective distortion）。
 要求：
 1. 100% 忠于原画的五官脸型、瞳色高光、发型分缕、服装层次、配色和头身比例，严禁重新设计或改变任何装饰；
-2. 统一采用自然放松的 A-Pose 站姿（双臂斜下垂 25°~35°，手指柔和微张，避免 T-Pose 肩腋捏瘪），四视角保持完全一致的头脚高度、眼线与腰线水平对齐；
+2. 统一采用自然放松的 A-Pose 站姿（双臂斜下垂 25°~35°，手指柔和微张，避免 T-Pose 肩腋捏瘪），五视角保持完全一致的头脚高度、眼线、肩线与腰线水平对齐；
 3. 纯白背景，零文字、零 LOGO、零杂乱阴影；干净清晰的动画线稿与平涂赛璐璐色块，光线柔和均匀。
 ```
+*(若角色存在明显左右不对称设计，改用两张 4 视角图生成真·高清八视图：`turnaround_8view_a.png` 包含 `0°正 / 45°左前 / 90°左侧 / 135°左后`，`turnaround_8view_b.png` 包含 `180°正背 / 135°右后 / 90°右侧 / 45°右前`，严禁 8 个人挤在同一张图里。)*
 
-### 2. Sheet 2 — 多组件多视角拼板 A：头部·发型·手部·鞋履 (`refs/callout_head_hair_hands.png`)
+### 2. Sheet 2 — 多组件多视角拼板 A：头部·发型·手部·鞋履（含组件级俯/仰视）(`refs/callout_head_hair_hands.png`)
 ```text
-严格以附带的原始角色原画与三视图为基准，在纯白背景上制作「3D 建模多组件多视角拆分拼板 A（Head, Hair, Hands & Footwear Multi-View Callout Sheet）」，严格采用正交无透视畸变视角（orthographic view, no perspective distortion），按清晰三行网格分区排布（同一张图集中多个组件的多视角，绝不杂乱重叠）：
-- 第 1 行｜发型 4 视图：正面 Front、正侧面 Side、背面 Back、以及【头顶俯视图 Top-Down View】，清晰展示发旋/发缝走向、前刘海分簇厚度、鬓角与耳朵/后颈发际线的遮挡关系；
+严格以附带的原始角色原画与设定图为基准，在纯白背景上制作「3D 建模多组件多视角拆分拼板 A（Head, Hair, Hands & Footwear Multi-View Callout Sheet）」，严格采用正交无透视畸变视角（orthographic view, no perspective distortion），按清晰三行网格分区排布（同一张图集中多个组件的多视角，绝不杂乱重叠）：
+- 第 1 行｜发型与肩领 4 视图：正面 Front、正侧面 Side、背面 Back、以及【头顶+双肩俯视图 Top-Down View】，清晰展示发旋/发缝走向、前刘海分簇厚度、鬓角与耳朵/后颈发际线及肩领的遮挡关系；
 - 第 2 行｜手部 3 视图：手背 Dorsal、掌心 Palmar、侧面 Side 自然放松微曲弧度（含手套或袖口衔接细节，五指比例清晰）；
-- 第 3 行｜鞋履 4 视图：正面 Front、外侧面 Side、后跟 Back、鞋底轮廓 Bottom，清晰呈现鞋跟高度、鞋带/扣件与鞋底厚度。
+- 第 3 行｜鞋履 4 视图：正面 Front、外侧面 Side、后跟 Back、以及【鞋底仰视图 Bottom-Up Sole View】，清晰呈现鞋跟高度、鞋带/扣件与鞋底厚度纹路。
 纯白背景、零文字标注、清晰赛璐璐动画线稿与平涂色块，100% 保持原画画风与配色一致。
 ```
 
@@ -190,13 +192,13 @@ When the character still does not resemble the reference, do not compensate with
 Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / Antigravity session:
 
 ```text
-这是一项独立的「端到端二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.3）技能规范，以参考还原度为先。
+这是一项独立的「端到端二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.4）技能规范，以参考还原度为先。
 
 一、输入原画与前置参考包验收闸门（Stage -1，严禁瞎猜！）
 - 原始基准原画：`<工作目录>/refs/canon_source.*`（角色：`<角色名称>`，目标身高 `<如 1.62m>`）
-- 生图技能优先级：**优先调用 `$gpt-image-playground`**（`--image <canon_source> --resolution 2K --output <工作目录>/refs/`），不可用时再降级使用 **`$codex-image2`**。严禁一组件生一张图导致色差，也严禁单张塞进 20 格糊掉细节，统一采用「两张多组件多视角正交拼板」结构：
-  1. `refs/turnaround_4view.png`（全身 4 视角 A-Pose 正交图及切分后的 `front.png`、`side.png`、`back.png`；已有官方三视图可复用）
-  2. `refs/callout_head_hair_hands.png`（拼板 A：发型正/侧/背/头顶发旋俯视 4 视图 + 手部手背/掌心/侧面 3 视图 + 鞋履正/侧/后跟/鞋底 4 视图）
+- 生图技能优先级：**优先调用 `$gpt-image-playground`**（`--image <canon_source> --resolution 2K --output <工作目录>/refs/`），不可用时再降级使用 **`$codex-image2`**。严禁 8 个全身硬挤进 1 张图糊掉细节，也严禁生成无意义的全身仰视图，统一采用以下结构：
+  1. `refs/turnaround_5view.png`（常规对称角色默认用 5 视角半圈正交图：`0°正 / 45°斜前 / 90°正侧 / 135°斜后 / 180°正背`，切分对齐 `front.png`、`side.png`、`back.png`；若角色存在明显左右不对称设计，则拆成两张 4 视角图 `turnaround_8view_a/b.png` 组成真·高清八视图；已有官方三视图可复用）
+  2. `refs/callout_head_hair_hands.png`（拼板 A：发型正/侧/背/**头顶+双肩俯视** 4 视图 + 手部手背/掌心/侧面 3 视图 + 鞋履正/侧/后跟/**鞋底仰视** 4 视图）
   3. `refs/callout_outfit_props.png`（拼板 B：服装剥离分层 Peel-Away 内搭与衣领领结多视角 + 配饰/道具微型三视图与挂载点 + 平涂材质色卡条）
   4. `refs/expressions_ref.png`（3×3 九宫格同镜头表情与口型设定表）
 - 【强制前置闸门】：若上述参考图缺失或细节不清，请先按本技能 Stage -1 提示词以 `canon_source` 为唯一基准补齐，并暂停把生成的参考包（尤其是两张多视角组件拼板与 `expressions_ref.png` 表情表）发给我核对还原度；确认 100% 忠于原画、不换脸、多视角逻辑一致后再进入 Blender 建模！
