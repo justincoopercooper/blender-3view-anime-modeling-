@@ -1,127 +1,119 @@
 ---
 name: blender-3view-anime-modeling
-description: Use when building stylized anime 3D characters, outfits, or props in Blender 5.x from orthographic turnaround (front/side/back) sheets with fast visual-feedback iteration and clean editable topology.
+description: Use when building production-grade stylized anime 3D characters, outfits, or props in Blender 5.x from orthographic turnaround (front/side/back) sheets with clean topology, sculpted face/hands, layered PBR-compatible anime materials, and secondary hair/cloth physics rigging.
 ---
 
-# Blender 3-View Stylized Anime Modeling
+# Blender 3-View Stylized Anime Modeling (V2.0)
 
 ## Overview
 
-Turn a single orthographic turnaround sheet (front / side / back) into a studio-grade, lightweight, editable stylized anime 3D model in Blender 5.x in **4–5 visual feedback iterations (~30–40 minutes)** without relying on heavy uneditable 2M-poly AI triangle soups.
+Turn any clean orthographic turnaround sheet (front / side / back) into a **production-grade, lightweight, editable stylized anime 3D character** in Blender 5.x — not just a flat static render, but a real interactive 3D asset with refined hands, sculpted 3/4 facial depth, layered glTF-compatible anime materials, and secondary physics-ready rigging for hair, skirts, ribbons, or capes.
 
-**Core principle:** Measure directly in aligned reference-image pixel space, split every anatomical/outfit component into idempotent Python modules, render 5 fixed 85mm cameras in fast 10-sample EEVEE cel-shading per iteration, and refine through visual self-critique before 64-sample final export.
+**Core principle:** Measure in pixel-aligned orthographic space, build modular idempotent Python parts, run a 6-camera visual closed loop (including dedicated Face & Hands close-ups), upgrade materials beyond flat emission into layered anime PBR/NPR shaders, and bind standardized humanoid + secondary spring-bone chains for real cloth/hair physics.
 
 ## When to Use
 
-- Building a stylized anime character, outfit, or hero prop from a clean orthographic turnaround sheet (front/side/back).
-- You need clean, lightweight, editable quad-dominant topology (`< 5 MB` `.blend`/`.glb`) instead of uneditable multi-million-triangle scans.
-- Previous Blender automation attempts produced clay blocks, blurry UV patches, misaligned proportions, or stalled on slow high-sample PBR renders.
+- Building any stylized anime character (school uniform, fantasy dress, armor, casualwear, long/short hair, capes, props) from a clean orthographic turnaround sheet.
+- You need a real interactive 3D model (clean topology, crisp hands/face at close-up, real material response under camera orbit, and hair/cloth physics readiness) for Blender animation or WebGL/Three.js/game engines.
+- Previous attempts produced flat unlit "paper-cutout" shading, claw-like procedural hands, flat sticker-like faces at 3/4 angles, or rigid statue meshes with zero physics.
 
 **When NOT to use:**
-- Photorealistic human likeness or scanned real-world architecture (use PBR/photogrammetry workflows instead).
-- Complex multi-character scenes in a single pass — build each character/hero prop in an isolated workspace first, then assemble.
+- Photorealistic human scans or architectural photogrammetry.
+- Multi-character full environments in one monolithic script — build each hero asset in an isolated directory first.
 
-## Mandatory Pre-Flight: Pixel-Aligned 3-View Slicing
+## Stage 0: Pixel-Aligned Blueprint Preparation
 
-Never feed an unaligned, text-cluttered sheet directly into Blender and guess proportions.
-
-1. Run `scripts/slice_turnaround.py` on the turnaround image to produce identical-dimension, head-to-feet Y-aligned `front.png`, `side.png`, and `back.png` inside `<workdir>/refs/`.
-2. Lock a **single-asset isolated workspace** (`<workdir>/`) with subdirectories:
-   ```text
-   <workdir>/
-     refs/        # full_turnaround, front.png, side.png, back.png
-     scripts/     # modular idempotent part builders + build.py
-     stages/      # immutable iter_01.blend .. iter_NN.blend
-     renders/     # iter_01/ .. iter_NN/ and final/
-   ```
-3. Establish a **pixel-to-meter coordinate converter** in `studio.py` so every vertex maps straight from measured reference pixels:
+1. Run `scripts/slice_turnaround.py` to split the turnaround into identical-dimension, head-to-feet Y-aligned `front.png`, `side.png`, and `back.png` inside `<workdir>/refs/`.
+2. Isolate the build inside `<workdir>/` (`refs/`, `scripts/`, `stages/`, `renders/`).
+3. Establish a pixel-to-meter converter in `studio.py` so all proportions come directly from measured ortho pixels:
    ```python
-   S = TARGET_HEIGHT / REF_HEIGHT_PX  # e.g. 1.62 / 1608
+   S = TARGET_HEIGHT / REF_HEIGHT_PX
    def xyz(p):
-       # p = (x_right_px, y_depth_px, z_down_px)
        return (p[0] * S, p[1] * S, (FOOT_Y_PX - p[2]) * S)
    ```
 
-## Core Architecture (Speed + Quality Engine)
+## Stage 1: 6-Camera 85mm Studio Rig (`studio.py`)
 
-### 1. Fast 5-Camera 85mm EEVEE Cel Rig (`studio.py`)
-- **Engine:** `BLENDER_EEVEE` (never waste iteration minutes on noisy Cycles path tracing).
-- **Color Management:** `view_transform = 'Standard'`, `look = 'None'` — prevents Filmic/AgX from turning crisp anime colors muddy/grey.
-- **Samples:** `10` samples for `iter_01..iter_05` (~5 seconds for all 5 angles); `64` samples for `final`.
-- **5 Fixed 85mm Cameras** (telephoto eliminates wide-angle facial distortion):
+- **Engine:** `BLENDER_EEVEE` (`10` samples for `iter_01..iter_05`, `64` samples for `final`).
+- **Color Management:** `Standard` (`look='None'`) for faithful anime hue saturation.
+- **6 Mandatory Fixed 85mm Cameras** (telephoto prevents facial perspective distortion):
   1. `01_front.png` — Front full-body
   2. `02_side.png` — Side profile full-body
   3. `03_back.png` — Back full-body
   4. `04_hero_34.png` — 3/4 hero presentation angle
-  5. `05_face_closeup.png` — Face, eyes, hair fringe, and collar close-up
-- **3-Point Anime Lighting:** Warm key light + cool fill + subtle rim light on a clean pearl/studio background.
+  5. `05_face_closeup.png` — Face, eyes, eyelashes, fringe, and collar close-up
+  6. `06_hands_closeup.png` — Dedicated close-up of hands, palms, and fingers (prevents neglected "claw hands")
+- **3-Point Anime Lighting + Subtle Rim Light:** Warm key + cool fill + rim light + soft ambient IBL so material roughness, hair specular rings, and cloth sheen are genuinely visible during orbit.
 
-### 2. True Anime Cel Shader (`atelier.py`)
-Avoid realistic Principled BSDF plastic glare. Use a clean diffuse-to-ramp cel shader with explicit hex palette stops (`base`, `shade`, `light`):
+## Stage 2: Modular Idempotent Geometry (`build.py`)
 
-```python
-def dye(name, colour, shade=None, light=None):
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    tree = m.node_tree
-    tree.nodes.clear()
-    out = tree.nodes.new('ShaderNodeOutputMaterial')
-    em = tree.nodes.new('ShaderNodeEmission')
-    tree.links.new(em.outputs[0], out.inputs[0])
-    em.inputs[0].default_value = linear(colour)
-    if shade:
-        diff = tree.nodes.new('ShaderNodeBsdfDiffuse')
-        diff.inputs[0].default_value = (1, 1, 1, 1)
-        s2r = tree.nodes.new('ShaderNodeShaderToRGB')
-        bw = tree.nodes.new('ShaderNodeRGBToBW')
-        ramp = tree.nodes.new('ShaderNodeValToRGB')
-        ramp.color_ramp.interpolation = 'EASE'
-        ramp.color_ramp.elements[0].position = 0.16
-        ramp.color_ramp.elements[0].color = linear(shade)
-        ramp.color_ramp.elements[-1].position = 1.0
-        ramp.color_ramp.elements[-1].color = linear(light or colour)
-        tree.links.new(diff.outputs[0], s2r.inputs[0])
-        tree.links.new(s2r.outputs[0], bw.inputs[0])
-        tree.links.new(bw.outputs[0], ramp.inputs[0])
-        tree.links.new(ramp.outputs[0], em.inputs[0])
-    return m
-```
+Split into independent, re-runnable part modules (`head.py`, `body.py`, `hands.py`, `hair.py`, `outfit.py`, `accessories.py`, `materials.py`, `rig_physics.py`) with immutable iteration snapshots (`stages/iter_NN.blend`). Apply `Mirror` + `Subdivision Surface` + `Weighted Normal` cleanly.
 
-### 3. Modular Idempotent Part Scripts + Immutable Iterations (`build.py`)
-Split geometry into separate, re-runnable modules:
-- `studio.py` — scene reset, reference planes, 5 cameras, lighting, grounding & height registration
-- `atelier.py` — reusable mesh helpers, idempotent collection replacement, cel shader factory
-- `head.py` & `body.py` — head silhouette, torso, limbs, hands (`Mirror` + `Subdivision Surface` + `Weighted Normal`)
-- `outfit.py` / `blouse.py` / `skirt.py` / `shoes.py` — layered clothing thickness, pleated skirts with natural wave hem, collar piping, footwear
-- `hair.py` — individual sculpted/curved anime hair clumps (fringe, side locks, back volume, curled tips — **never a single sphere helmet**) + crisp inverted-hull/solidify linework
-- `paint.py` & `finish.py` — high-resolution procedural/painted anime face & eye texture (iris gradients, highlights, lashes, subtle blush) + final outline pass
+### Mandatory Detail Standards (Universal for Any Character)
+- **Sculpted 3/4 Anime Face (`head.py` + `paint.py`)**:
+  - Do NOT rely solely on flat face paint on a plain sphere!
+  - Sculpt subtle eye-socket concavity, gentle anime nose bridge, soft cheek/jaw curvature, curved inner eyeballs/iris planes with crisp layered highlights, and **separate 3D curved upper eyelash strips** so `04_hero_34.png` and `05_face_closeup.png` hold genuine 3D depth from every angle.
+  - Match the exact eyelid arch, eye tilt, and emotional mood of the turnaround reference.
+- **Natural Hands & Fingers (`hands.py`)**:
+  - Model a proper beveled palm with subtle thenar (thumb-base) pad, tapered multi-segment fingers with natural knuckle joints and relaxed gentle curl — **zero thin wire/claw tubes or awkward gaps**. Always verify via `06_hands_closeup.png`.
+- **Layered Hair Clumps (`hair.py`)**:
+  - Build overlapping tapered curve/strip clumps (bangs, side locks, crown volume, back/ponytail layers) matching front/side/back silhouettes — never a solid sphere helmet.
+- **Layered Garments (`outfit.py`)**:
+  - Give collars, sleeves, pleats, hems, belts, and footwear real geometric thickness (`Solidify` / clean edge loops) and natural drape folds without inner-body clipping.
 
-Enforce immutable checkpoints in `build.py` (`if (stages / f"{tag}.blend").exists(): raise FileExistsError(...)`) so every iteration preserves history cleanly.
+## Stage 3: Dual-Ready Layered Anime Materials (`materials.py`)
 
-## 5-Iteration Visual Closed Loop
+**Hard Ban:** Do NOT make every surface pure flat `ShaderNodeEmission` (looks okay only in one still frame, then turns into flat paper/plastic in 3D orbit or glTF export!).
 
-Never deliver after a single build script. Inspect all 5 rendered images against `refs/front.png`, `refs/side.png`, and `refs/back.png` every round:
+Build **glTF-compatible Principled PBR + Stylized Anime Shading** with distinct surface responses across material classes:
+
+| Material Class | Roughness | Specular / Special Response | Visual Goal |
+|---|---|---|---|
+| **Skin** | `0.62–0.70` | Soft warm terminator / subtle subsurface scatter feel, zero oily shine | Porcelain-soft anime skin |
+| **Hair** | `0.38–0.48` | Anisotropic / stylized **Angel Ring** highlight band + subtle strand normal/bump | Silky dynamic sheen when orbiting |
+| **Fabric / Uniform / Dress** | `0.80–0.90` | Fine woven micro-grain roughness/bump + gentle grazing `Sheen` | Tactile cloth, never flat vinyl |
+| **Tights / Stockings** | `0.68–0.78` | Subtle grazing velvet sheen + soft skin-tone warmth gradient | Realistic sheer/matte knit |
+| **Leather / Shoes / Belts** | `0.34–0.44` | Subtle pebble/grain normal + crisp soft specular roll-off | Semi-glossy crafted footwear |
+| **Metal / Jewelry / Hardware** | `0.20–0.32` | `Metallic 0.80–0.92`, subtle warm/cool reflections | Sharp jewelry & buckle accents |
+
+- Preserve clean **Base Color (sRGB PNG/WebP 95) + Roughness + Normal** channels so exporting to `.glb` renders richly in Three.js / Unity / Unreal / Blender alike.
+- Use restrained, thin inverted-hull outlines (`Solidify` flipped normals, back-face culled) that never blotch thin fingers or eyes.
+
+## Stage 4: Skeleton & Secondary Physics Readiness (`rig_physics.py`)
+
+Never ship a completely rigid unrigged statue when interactive motion or physics is expected:
+
+1. **Clean Base Humanoid Armature**: `Hips -> Spine -> Chest -> Neck -> Head`, `Shoulder -> UpperArm -> LowerArm -> Hand`, `UpperLeg -> LowerLeg -> Foot` with clean automatic/painted vertex weights (supports breathing, head-turn, and posing).
+2. **Standardized Secondary Physics Chains** (named for both Blender physics & Three.js/VRM `SpringBone` runtimes):
+   - Hair tips / long locks / ponytails: `J_Sec_Hair_L_01..N`, `J_Sec_Hair_R_01..N`, `J_Sec_Hair_B_01..N`
+   - Skirt / coat / cape hem ring (8–12 radial chains): `J_Sec_Skirt_01..12`
+   - Ribbons / ties / scarves: `J_Sec_Ribbon_01..N`
+3. **Physics Weight Groups + Wind Verification**:
+   - Assign smooth gradient pin/weight groups (`Pin_Hair`, `Pin_Skirt`, `Pin_Ribbon`: `1.0` at roots/waist → `0.0` at free tips/hem) and configure Blender Cloth/Soft-Body or spring-bone swing test.
+   - Render a quick **wind/motion physics check frame** (`07_physics_sway.png`, e.g., gentle breeze or turn frame) to verify hair tips, ribbons, and skirt/cape hem sway naturally without clipping through legs or torso!
+
+## 6-Iteration Visual Closed Loop
 
 | Iteration | Focus | Mandatory Visual Gate |
 |---|---|---|
-| **iter_01** | Proportions, head/body blockout, base garments | Match silhouette width, waist height, and limb lengths against front/side orthos |
-| **iter_02** | Outfit layering, skirt pleats, collar stripes, hands & shoes | Verify clean pleat rhythm, hem wave, zero torso/sleeve clipping, grounded feet |
-| **iter_03** | Layered anime hair clumps (fringe, side locks, back crown) | Match curled hair tips and volume silhouette across front, side, and back views |
-| **iter_04** | High-res anime face/eye painting + cel shading + linework | Check `05_face_closeup.png` for crisp eyes, highlights, nose shadow, and clean outlines |
-| **iter_05 / final** | Micro-adjustments, 64-sample final render + GLB export | Zero clipping, face-forward orientation (`+Z` in glTF), feet at `Z=0`, clean GLB export |
+| **iter_01** | Proportions, head/body blockout, base silhouette | Match front/side/back silhouette proportions |
+| **iter_02** | Garment layering, pleats, shoes, accessories | Check thickness, folds, zero clipping, grounded feet |
+| **iter_03** | Layered hair clumps + dedicated **Hands Polish** | Verify hair silhouette + inspect `06_hands_closeup.png` (zero claw hands) |
+| **iter_04** | Sculpted 3/4 face + 3D eyelashes + iris/eye detail | Inspect `05_face_closeup.png` AND `04_hero_34.png` (depth + faithful mood) |
+| **iter_05** | **Layered PBR/NPR Materials** (hair angel ring, fabric grain, leather, metal) | Orbit/3/4 lighting check — distinct surface response, zero flat paper look |
+| **iter_06 / final** | **Humanoid + Secondary Physics Rigging** + wind sway check + 64-sample final & `.glb` | Verify `07_physics_sway.png` (zero leg/torso clipping) + clean glTF export |
 
 ## Common Mistakes & Hard Bans
 
 | Mistake | Fix |
 |---|---|
-| Guessing 3D coordinates in meters without measuring orthos | Convert directly from aligned reference pixel coordinates via `xyz()` |
-| Using Filmic/AgX + raw Principled BSDF for anime | Switch to `Standard` view transform + `ShaderToRGB` EASE ColorRamp cel shader |
-| Modeling hair as one smooth helmet blob | Build overlapping layered curve/strip hair clumps matching front/side/back tip silhouettes |
-| Using Cycles high samples during early geometry loops | Use 10-sample `BLENDER_EEVEE` for `iter_01..iter_05`, reserve 64 samples for `final` |
-| Crushing textures to low-res JPEG or blind 98% decimation | Keep native clean topology and lossless/high-quality PNG or WebP 95 textures |
-| Overwriting previous `.blend` before inspecting | Require fresh `iter_NN` tags and inspect all 5 angles before advancing |
+| Pure `Emission` flat shading everywhere | Use layered glTF-compatible PBR + stylized cel ramp (distinct skin/hair/fabric/leather/metal) |
+| Skipping hand inspection → stiff claw tubes | Always include `06_hands_closeup.png` and build beveled palms + tapered jointed fingers |
+| Painting eyes flat on a smooth sphere | Sculpt subtle socket concavity + curved 3D eyelash strips + verify at 3/4 view |
+| Static statue with zero rig/physics | Always add humanoid skeleton + `J_Sec_*` secondary chains + `Pin_*` cloth/hair groups + sway test |
+| Crushing textures to low-res JPEG or blind 98% decimation | Keep clean native topology and PNG / WebP 95 textures |
 
 ## Reusable Assets
 
 - Turnaround slicer: `scripts/slice_turnaround.py`
-- Ready-to-paste bilingual launch prompts: `references/prompt-template.md`
+- Universal CN & EN launch prompts (V2.0): `references/prompt-template.md`
