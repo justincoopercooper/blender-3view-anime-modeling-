@@ -1,15 +1,15 @@
 ---
 name: blender-3view-anime-modeling
-description: Use when building production-grade stylized anime 3D characters, outfits, or props in Blender 5.x from character artwork or turnaround sheets—covering AI multi-view/callout/expression sheet expansion with fidelity approval gates, modular topology with anime normal editing, sculpted three-layer hair, natural hands, 3D expression shape keys, layered PBR-compatible materials, and secondary cloth/hair physics rigging.
+description: Use when creating or refining stylized anime characters in Blender 5.x from character art or turnaround sheets, including reference preparation, modular modeling, fixed orthographic comparisons, and iterative likeness review.
 ---
 
-# Blender Stylized Anime Modeling Pipeline (V4.2 — Unified Single-File Skill)
+# Blender Stylized Anime Modeling Pipeline (V4.3 — Reference-Driven Iteration)
 
 ## Overview
 
-Turn original 2D character artwork or a turnaround sheet into a **production-grade, canon-faithful, modular, expressive, rigged & physics-ready stylized anime 3D character** in Blender 5.x — engineered for real-time 360° orbit, facial expressions/lip-sync, and secondary cloth/hair motion in Blender, Three.js, Unity, or VRM runtimes.
+Use original 2D character artwork or a turnaround sheet to build a modular stylized anime character in Blender 5.x for 360° inspection, expressions, and optional rigging/export to Blender, Three.js, Unity, or VRM runtimes.
 
-**Core principle:** Never guess hidden angles, hair crowns, under-garment layers, or character-specific expressions inside Blender. First expand and **approve** a 100%-canon **4-Sheet Reference Pack** (4-View A-Pose Turnaround + 2 Multi-View Component Breakdown Sheets + 3×3 Expression Sheet) against the original art; then build strictly in **4 modular domains** using pixel-aligned orthos, anime face normal editing (`Data Transfer`), three-layer volumetric hair, glTF-compatible layered materials, verified 3D Shape Keys, and secondary physics rigging with collision capsules.
+**Core principle:** Preserve the original art as the source of truth. Generated turnarounds and callouts are proposals; check them for internal consistency and never treat them as canon. Build from the best-supported views, mark uncertain details, then use fixed orthographic renders and repeated visual comparison to find and correct likeness errors. Technical mesh, rig, or export checks never substitute for that visual gate.
 
 ## When to Use
 
@@ -23,7 +23,7 @@ Turn original 2D character artwork or a turnaround sheet into a **production-gra
 
 ## Stage -1: Reference Pack Expansion & Fidelity Gate (Before Blender!)
 
-If you only have 1–2 illustrations or lack back/3/4 angles, hair crown/whorl, peel-away innerwear, shoe/hand angles, or an expression sheet, **do NOT improvise them in 3D**. Keep `refs/canon_source.*` as ground truth and expand missing sheets first.
+If you only have 1–2 illustrations or lack back/3/4 angles, hair crown/whorl, peel-away innerwear, shoe/hand angles, or an expression sheet, **do NOT improvise them in 3D**. Keep `refs/canon_source.*` as ground truth. Ask for missing authoritative views when they are needed; generated supplements must be labeled as generated, checked against the canon source, and approved before they guide modeling. Approval does not make unseen details certain.
 
 ### Image-Generation Skill Priority & Packing Rules
 1. **Tool Priority**:
@@ -71,15 +71,16 @@ If you only have 1–2 illustrations or lack back/3/4 angles, hair crown/whorl, 
 ```
 
 ### 5. 强制前置验收闸门（HARD STOP）
-动任何一行 Blender 代码之前，把补全的 `turnaround_4view.png`、`callout_head_hair_hands.png`、`callout_outfit_props.png`、`expressions_ref.png` 与 `canon_source.*` 逐项比对，**确认不换脸、零幻觉改设、A-Pose 头脚等高、各组件正/侧/背/俯视无逻辑打架、且表情设定表经用户确认通过**后，才允许进入 3D 建模！
+动 Blender 代码之前，把已有或生成的参考页与 `canon_source.*` 逐项比对，记录换脸、比例漂移、视角冲突和不确定细节。只有能影响建模的参考包经用户确认后才用于对应部位；若来源视图相互矛盾，暂停该部位并请用户指定优先依据。不要声称生成图达到了“100%还原”。
 
 ---
 
-## Stage 0–1: Blender Execution (MCP + Headless CLI), Slicing & 85mm Studio Rig
+## Stage 0–1: Blender Execution (MCP + Headless CLI), Slicing & QA Cameras
 
 1. **Blender & MCP Tooling (`mcp__blender` + Reproducible Scripts)**:
-   - **Check Blender MCP First**: If the `mcp__blender` server (`MCP for Blender`, e.g., `execute_blender_code`, `get_scene_info`, `get_viewport_screenshot`) is connected and the user has Blender open, use it for **live viewport inspection, camera framing checks, material/normal tweaks, or loading `stages/final.blend` into the user's open Blender GUI** so the user sees progress in real time.
-   - **Always Keep Reproducible Modular Scripts**: Never build solely via unrepeatable one-off MCP snippets—every modeling step must live in idempotent modular `bpy` scripts (`build.py` + domain modules), runnable headlessly via `blender --background --python build.py` for clean multi-iteration rendering (`stages/iter_NN.blend`), and synced back into the live Blender window (via `mcp__blender` `bpy.ops.wm.open_mainfile(...)` or `File -> Open`) at milestone checkpoints.
+   - MCP is an optional execution and inspection bridge; it does not make a reconstruction more accurate by itself. Before using it, inspect the open scene's file path and confirm it belongs to this work directory. If the scene is unrelated or its ownership is unclear, do not switch or load files into that session; use an isolated headless Blender process instead.
+   - Do not launch multiple Blender GUI windows to parallelize work. Keep each model and its iteration files in its own directory, and use `blender --background` for isolated renders and batch work. Only sync a milestone into the user's open window when that window is confirmed to be the intended project and the user wants a live preview.
+   - **Always Keep Reproducible Modular Scripts**: Never build solely via unrepeatable one-off MCP snippets. Keep modeling steps in idempotent modular `bpy` scripts (`build.py` + domain modules), runnable headlessly via `blender --background --python build.py` for clean multi-iteration rendering (`stages/iter_NN.blend`).
 2. **Pixel-Aligned Blueprint Slicing**: Run `scripts/slice_turnaround.py` on the approved turnaround to output identical-size, head-to-feet Y-aligned `front.png`, `side.png`, `back.png` inside `<workdir>/refs/` (`<workdir>/` contains `refs/`, `scripts/`, `stages/`, `renders/`).
 3. **Pixel-to-Meter Registration (`studio.py`)**: Measure directly in reference pixel space so proportions match the orthos pixel-for-pixel:
    ```python
@@ -87,11 +88,11 @@ If you only have 1–2 illustrations or lack back/3/4 angles, hair crown/whorl, 
    def xyz(p):
        return (p[0] * S, p[1] * S, (FOOT_Y_PX - p[2]) * S)
    ```
-4. **Fast 6-Camera 85mm EEVEE Rig**:
+4. **Fast 6-Camera EEVEE Rig**:
    - Engine: `BLENDER_EEVEE`, Color Management: `Standard` (`look='None'`, avoids Filmic/AgX grey desaturation).
    - Samples: `10` for `iter_01..iter_06` (~5s per round), `64` for `final`.
-   - **6 Fixed 85mm Telephoto Cameras** + 3-point anime studio lighting (warm key + cool fill + edge rim light):
-     `01_front.png`, `02_side.png`, `03_back.png`, `04_hero_34.png`, `05_face_closeup.png`, `06_hands_closeup.png`.
+   - Use fixed **orthographic** full-body cameras for `01_front.png`, `02_side.png`, and `03_back.png`; keep framing, resolution, pose, and orthographic scale unchanged across iterations. Perspective 85mm cameras are for `04_hero_34.png`, `05_face_closeup.png`, and `06_hands_closeup.png`, not for measuring turnaround proportions.
+   - Use consistent three-point anime studio lighting (warm key + cool fill + edge rim light). Keep the QA render background plain or transparent so the comparison helper can isolate the silhouette.
 
 ---
 
@@ -136,18 +137,51 @@ Preserve clean high-res **Base Color (sRGB PNG / WebP 95) + Roughness + Normal**
 
 ---
 
-## 7-Iteration Visual Closed Loop & Quality Gates
+## Reference-Driven Iteration & Quality Gates
 
 | Stage | Focus | Mandatory Visual Gate |
 |---|---|---|
 | **Stage -1** | AI Reference Pack (`turnaround_4view`, `callout_head_hair_hands`, `callout_outfit_props`, `expressions_ref`) via `$gpt-image-playground` (fallback `$codex-image2`) | **User/visual approval against `canon_source` before any 3D** |
-| **iter_01** | Modular A-Pose body proportions | Pixel match vs `front.png`, `side.png`, `back.png` |
+| **iter_01** | Modular A-Pose body proportions | Register and compare `front.png`, `side.png`, `back.png`; log proportion and silhouette errors |
 | **iter_02** | Layered garments, peel-away innerwear, footwear & props | Match `callout_outfit_props.png` & `callout_head_hair_hands.png`, grounded feet (`Z=0`) |
 | **iter_03** | **Three-layer sculpted hair** + **Hands polish** | Volumetric hair (front/side/back) + `06_hands_closeup.png` |
 | **iter_04** | **Sculpted 3/4 face + `Data Transfer` normals + 3D eyelashes + bangs shadow** | `05_face_closeup.png` & `04_hero_34.png` vs `canon_source` |
 | **iter_05** | **6-class layered glTF PBR/NPR materials** | Hair angel ring, tip gradient, cloth sheen, leather/metal |
 | **iter_06** | **3D Expression & Viseme Shape Keys** | `08_expressions_sheet.png` matched to approved `refs/expressions_ref.png` |
 | **iter_07 / final** | **Humanoid Rig + Secondary Physics + Colliders** + 64-sample final & `.glb` | `07_physics_sway.png` + face-forward (`+Z`), rigged `.glb` with morphTargets |
+
+These are work milestones, **not a seven-round limit or an automatic likeness pass**. Repeat the render, comparison, correction, and recheck loop for as long as identity-critical differences remain.
+
+### Required Comparison Loop
+
+1. Keep supplied official art unchanged in `refs/`; label generated callouts separately and never let an unapproved generated sheet overrule the canon source. If supplied views conflict, record the conflict and ask which source controls before changing that feature.
+2. Render front, side, and back from the fixed orthographic QA cameras at the same pose and framing each round. Save each round to a new immutable path such as `renders/iter_08/` and `qa/iter_08/`; do not replace the prior evidence.
+3. Run `scripts/compare_turnaround.py` on the three registered views. It writes per-view overlays, magnified head reviews, full/head silhouette IoU, boundary error, scale/proportion ratios, and optional landmark errors. Inspect the images; silhouette measurements locate differences but do not judge facial identity by themselves.
+
+   ```bash
+   python scripts/compare_turnaround.py \
+     --reference-dir refs \
+     --render-dir renders/iter_08 \
+     --output-dir qa/iter_08
+   ```
+
+   If the images contain hard-to-segment backgrounds or the face needs closer measurement, provide a landmark JSON in source-image pixel coordinates. Use paired names such as eye centers, eyelid corners, nose tip, mouth corners, chin, crown, shoulders, waist, hem, and ankle. Example:
+
+   ```json
+   {
+     "front": {
+       "reference": {"eye_left": [310, 214], "nose_tip": [350, 244], "chin": [350, 281]},
+       "render": {"eye_left": [298, 201], "nose_tip": [350, 238], "chin": [350, 286]}
+     }
+   }
+   ```
+
+   Pass it with `--landmarks qa/landmarks.json`. The helper normalizes point error by character height and emits the paired residuals.
+4. Before editing, write a short mismatch list ordered by impact: identity/face, head and hair silhouette, body proportions, outfit silhouette, then small details. Each item names the view, reference evidence, measured or observed difference, and the Blender module/object likely responsible. Change one coherent group at a time so the next render can confirm whether it helped.
+5. Re-render the changed view set and compare against the same authoritative references. Keep the previous `.blend`, render, and report as an immutable checkpoint. If a change worsens a critical match, return to the last checkpoint in the isolated project and try a narrower correction.
+6. **Acceptance gate:** do not claim the character is restored while any visible identity-critical mismatch remains. Require all authoritative views to be reviewed, critical facial/proportion/silhouette differences to be resolved or explicitly accepted by the user, and the final registered overlays plus unresolved-difference log to be included in the handoff. No generic IoU number or technical mesh/export check can substitute for that visual gate.
+
+When the character still does not resemble the reference, do not compensate with more detail, polish, or rigging. Return to the largest silhouette and face mismatches, revise the geometry or reference registration, and repeat the loop. If the available views cannot determine a feature, mark it uncertain instead of inventing a confident reconstruction.
 
 ---
 
@@ -156,7 +190,7 @@ Preserve clean high-res **Base Color (sRGB PNG / WebP 95) + Roughness + Normal**
 Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / Antigravity session:
 
 ```text
-这是一项独立的「端到端工业级二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.2）技能规范，质量优先、不设低质压缩死线。
+这是一项独立的「端到端二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.3）技能规范，以参考还原度为先。
 
 一、输入原画与前置参考包验收闸门（Stage -1，严禁瞎猜！）
 - 原始基准原画：`<工作目录>/refs/canon_source.*`（角色：`<角色名称>`，目标身高 `<如 1.62m>`）
@@ -168,8 +202,8 @@ Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / 
 - 【强制前置闸门】：若上述参考图缺失或细节不清，请先按本技能 Stage -1 提示词以 `canon_source` 为唯一基准补齐，并暂停把生成的参考包（尤其是两张多视角组件拼板与 `expressions_ref.png` 表情表）发给我核对还原度；确认 100% 忠于原画、不换脸、多视角逻辑一致后再进入 Blender 建模！
 
 二、Blender MCP 联动 + 四域分模块 Blender 5.x 施工规范（严禁合死成单一整网格！）
-0. 【Blender 与 MCP 工具调用】所有几何/材质/骨骼操作必须在本地 Blender 5.x 中执行，所有迭代工程必须保留可重跑的模块化 `bpy` 脚本（`blender --background --python build.py`）；若当前会话已连接 `mcp__blender`（MCP for Blender），请用它配合实机视口检查、实时微调，并在关键里程碑把最新 `.blend` 同步加载到用户打开的 Blender 窗口中以便实时预览。
-1. 【像素坐标 + 85mm 六机位棚】`studio.py` 直接按对齐参考图像素坐标换算米制（`S = 目标身高 / 参考像素高度`）；`BLENDER_EEVEE` + `Standard` 色彩管理（`10` 采样迭代 / `64` 采样终稿）；固定 6 台 85mm 相机：`01_front`、`02_side`、`03_back`、`04_hero_34`、`05_face_closeup`、`06_hands_closeup` + 三点柔光与轮廓背光。
+0. 【Blender 与 MCP 工具调用】所有几何/材质/骨骼操作必须在本地 Blender 5.x 中执行，并保留可重跑的模块化 `bpy` 脚本（`blender --background --python build.py`）。MCP 只负责操作/检查 Blender，不会自动提高还原度。调用 MCP 前先读取当前场景文件路径；确认属于本任务且用户需要实时预览时才操作当前窗口。遇到无关或不明场景时，不切换、不加载文件，使用隔离的 `--background` 进程完成建模和截图。禁止为并行而打开多个 GUI 窗口。
+1. 【像素坐标 + 六机位棚】`studio.py` 按对齐参考图像素坐标换算米制（`S = 目标身高 / 参考像素高度`）；`BLENDER_EEVEE` + `Standard` 色彩管理（`10` 采样迭代 / `64` 采样终稿）；`01_front`、`02_side`、`03_back` 使用固定正交机位与固定构图，`04_hero_34`、`05_face_closeup`、`06_hands_closeup` 使用 85mm 机位。每次迭代都运行 `scripts/compare_turnaround.py`，保存注册叠加图、轮廓 IoU、边界误差与差异清单；按清单修正后重渲染复验。不得用透视镜头判断三视图比例。
 2. 【4 大模块域独立可重跑脚本】`build.py` 保留不可变快照 `stages/iter_NN.blend`：
    - A 域（头部/面部/三层发）：眼周与嘴周 ≥ 2~3 圈环形布线 + **`Data Transfer` 球形顶点法线编辑**消除脸部脏阴影 + 微凹眼眶与独立 3D 弯曲上下睫毛；头发分 `Hair_Front/Side/Back` 与三层纵深（内层暗影发底壳 + 饱满**菱形/新月截面**主发簇与头顶发缝起伏 + 6~12 缕外层游离碎发/呆毛 + **额头刘海投影** + **发根到发尾渐变**）。
    - B 域（A-Pose 素体与手部）：连续素体 + 饱满掌丘与分段圆润微弯五指（必过 `06_hands_closeup.png`，杜绝细爪感）。
@@ -179,7 +213,7 @@ Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / 
 4. 【3D 表情形态键】严格对照已验收的 `refs/expressions_ref.png` 制作 glTF/VRM 兼容 Shape Keys（`Basis / Blink / Blink_L / Blink_R / Joy / Shy / Sorrow / Angry / Surprised / Vrc_A-I-U-E-O`），渲染 `08_expressions_sheet.png` 逐格核对且零眼球穿模。
 5. 【标准骨架 + 碰撞体 + 二级物理随动】绑定 A-Pose 人形骨架 + 标准化二级物理链（`J_Sec_Hair_L/R/B_*`、`J_Sec_Skirt_01..12`、`J_Sec_Ribbon_*`）+ `Pin_*` 渐变权重组 + 腿部/躯干碰撞胶囊（`Col_Thigh_L/R`、`Col_Torso`），渲染 `07_physics_sway.png` 验证飘动零穿模。
 
-三、七轮闭环与最终交付
-按 `iter_01`（比例）→ `iter_02`（服饰细节）→ `iter_03`（三层雕塑发+手部特写）→ `iter_04`（3/4 立体脸+法线球+睫毛+刘海投影）→ `iter_05`（6 类分层材质）→ `iter_06`（3D 表情表 `08_expressions_sheet.png`）→ `iter_07/final`（骨骼物理 `07_physics_sway.png` + 64 采样终稿）推进。
+三、按验收结果持续迭代与最终交付
+按 `iter_01`（比例）→ `iter_02`（服饰细节）→ `iter_03`（三层雕塑发+手部特写）→ `iter_04`（3/4 立体脸+法线球+睫毛+刘海投影）→ `iter_05`（6 类分层材质）→ `iter_06`（3D 表情表 `08_expressions_sheet.png`）→ `iter_07`（骨骼物理）推进这些工作重点；轮数不限。每轮都用相同正交相机和官方参考图对齐比较，列出最大差异，修正后重渲染。只在所有关键身份、比例和轮廓差异解决或由我明确接受后，才可报告还原验收通过。输出最终 `.blend`、`.glb`、所有视图比较图和未解决差异清单。
 交付：`renders/final/01..08.png`（全 8 张）、可编辑 `<角色名>_master.blend`、以及正脸朝前（`+Z`）、脚底归零（`Z=0`）、完整保留骨骼/形态键/分层 PBR 通道的高清 `<角色名>_master.glb`。
 ```
