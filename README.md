@@ -1,6 +1,6 @@
 # blender-3view-anime-modeling
 
-A battle-tested **V4.1 All-in-One Agent Skill** (compatible with **Codex**, **Claude Code**, and **Antigravity**) for turning original 2D character artwork or a turnaround sheet into a **production-grade, canon-faithful, modular, expressive, rigged & physics-ready stylized anime 3D character** in Blender 5.x.
+A battle-tested **V4.2 All-in-One Agent Skill** (compatible with **Codex**, **Claude Code**, and **Antigravity**) for turning original 2D character artwork or a turnaround sheet into a **production-grade, canon-faithful, modular, expressive, rigged & physics-ready stylized anime 3D character** in Blender 5.x.
 
 Everything—Stage -1 AI Reference Pack prompts (preferring `$gpt-image-playground`, fallback `$codex-image2`, with 2 packed multi-view orthographic component breakdown sheets covering hair 4-view incl. top-down crown, hands 3-view, shoes 4-view, peel-away costume layers, prop mini-turnarounds & material swatches, plus the 3×3 expression sheet), the 4-domain modular Blender architecture, anime face normal editing (`Data Transfer`), three-layer sculpted hair rules, 6-class layered PBR/NPR materials, 3D Shape Keys, secondary cloth/hair physics rigging, and the copy-paste master launch prompt—lives cleanly in **one unified `SKILL.md`**.
 
@@ -8,7 +8,7 @@ Everything—Stage -1 AI Reference Pack prompts (preferring `$gpt-image-playgrou
 
 ```text
 blender-3view-anime-modeling/
-├── SKILL.md                      # Complete V4.1 all-in-one skill & prompts
+├── SKILL.md                      # Complete V4.2 all-in-one skill & prompts
 ├── README.md                     # Overview & installation
 └── scripts/
     └── slice_turnaround.py       # Pixel-aligned front/side/back turnaround slicer

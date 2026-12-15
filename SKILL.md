@@ -3,7 +3,7 @@ name: blender-3view-anime-modeling
 description: Use when building production-grade stylized anime 3D characters, outfits, or props in Blender 5.x from character artwork or turnaround sheets—covering AI multi-view/callout/expression sheet expansion with fidelity approval gates, modular topology with anime normal editing, sculpted three-layer hair, natural hands, 3D expression shape keys, layered PBR-compatible materials, and secondary cloth/hair physics rigging.
 ---
 
-# Blender Stylized Anime Modeling Pipeline (V4.1 — Unified Single-File Skill)
+# Blender Stylized Anime Modeling Pipeline (V4.2 — Unified Single-File Skill)
 
 ## Overview
 
@@ -75,16 +75,19 @@ If you only have 1–2 illustrations or lack back/3/4 angles, hair crown/whorl, 
 
 ---
 
-## Stage 0–1: Pixel-Aligned Slicing & 6-Camera 85mm Studio Rig
+## Stage 0–1: Blender Execution (MCP + Headless CLI), Slicing & 85mm Studio Rig
 
-1. **Pixel-Aligned Blueprint Slicing**: Run `scripts/slice_turnaround.py` on the approved turnaround to output identical-size, head-to-feet Y-aligned `front.png`, `side.png`, `back.png` inside `<workdir>/refs/` (`<workdir>/` contains `refs/`, `scripts/`, `stages/`, `renders/`).
-2. **Pixel-to-Meter Registration (`studio.py`)**: Measure directly in reference pixel space so proportions match the orthos pixel-for-pixel:
+1. **Blender & MCP Tooling (`mcp__blender` + Reproducible Scripts)**:
+   - **Check Blender MCP First**: If the `mcp__blender` server (`MCP for Blender`, e.g., `execute_blender_code`, `get_scene_info`, `get_viewport_screenshot`) is connected and the user has Blender open, use it for **live viewport inspection, camera framing checks, material/normal tweaks, or loading `stages/final.blend` into the user's open Blender GUI** so the user sees progress in real time.
+   - **Always Keep Reproducible Modular Scripts**: Never build solely via unrepeatable one-off MCP snippets—every modeling step must live in idempotent modular `bpy` scripts (`build.py` + domain modules), runnable headlessly via `blender --background --python build.py` for clean multi-iteration rendering (`stages/iter_NN.blend`), and synced back into the live Blender window (via `mcp__blender` `bpy.ops.wm.open_mainfile(...)` or `File -> Open`) at milestone checkpoints.
+2. **Pixel-Aligned Blueprint Slicing**: Run `scripts/slice_turnaround.py` on the approved turnaround to output identical-size, head-to-feet Y-aligned `front.png`, `side.png`, `back.png` inside `<workdir>/refs/` (`<workdir>/` contains `refs/`, `scripts/`, `stages/`, `renders/`).
+3. **Pixel-to-Meter Registration (`studio.py`)**: Measure directly in reference pixel space so proportions match the orthos pixel-for-pixel:
    ```python
    S = TARGET_HEIGHT / REF_HEIGHT_PX
    def xyz(p):
        return (p[0] * S, p[1] * S, (FOOT_Y_PX - p[2]) * S)
    ```
-3. **Fast 6-Camera 85mm EEVEE Rig**:
+4. **Fast 6-Camera 85mm EEVEE Rig**:
    - Engine: `BLENDER_EEVEE`, Color Management: `Standard` (`look='None'`, avoids Filmic/AgX grey desaturation).
    - Samples: `10` for `iter_01..iter_06` (~5s per round), `64` for `final`.
    - **6 Fixed 85mm Telephoto Cameras** + 3-point anime studio lighting (warm key + cool fill + edge rim light):
@@ -153,7 +156,7 @@ Preserve clean high-res **Base Color (sRGB PNG / WebP 95) + Roughness + Normal**
 Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / Antigravity session:
 
 ```text
-这是一项独立的「端到端工业级二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.1）技能规范，质量优先、不设低质压缩死线。
+这是一项独立的「端到端工业级二次元 3D 角色建模」任务，所有产物严格隔离在 `<工作目录>` 中，不触碰其他项目文件。请完整遵循 `blender-3view-anime-modeling`（V4.2）技能规范，质量优先、不设低质压缩死线。
 
 一、输入原画与前置参考包验收闸门（Stage -1，严禁瞎猜！）
 - 原始基准原画：`<工作目录>/refs/canon_source.*`（角色：`<角色名称>`，目标身高 `<如 1.62m>`）
@@ -164,7 +167,8 @@ Replace `<bracketed placeholders>` and paste into a clean Codex / Claude Code / 
   4. `refs/expressions_ref.png`（3×3 九宫格同镜头表情与口型设定表）
 - 【强制前置闸门】：若上述参考图缺失或细节不清，请先按本技能 Stage -1 提示词以 `canon_source` 为唯一基准补齐，并暂停把生成的参考包（尤其是两张多视角组件拼板与 `expressions_ref.png` 表情表）发给我核对还原度；确认 100% 忠于原画、不换脸、多视角逻辑一致后再进入 Blender 建模！
 
-二、四域分模块 Blender 5.x 施工规范（严禁合死成单一整网格！）
+二、Blender MCP 联动 + 四域分模块 Blender 5.x 施工规范（严禁合死成单一整网格！）
+0. 【Blender 与 MCP 工具调用】所有几何/材质/骨骼操作必须在本地 Blender 5.x 中执行，所有迭代工程必须保留可重跑的模块化 `bpy` 脚本（`blender --background --python build.py`）；若当前会话已连接 `mcp__blender`（MCP for Blender），请用它配合实机视口检查、实时微调，并在关键里程碑把最新 `.blend` 同步加载到用户打开的 Blender 窗口中以便实时预览。
 1. 【像素坐标 + 85mm 六机位棚】`studio.py` 直接按对齐参考图像素坐标换算米制（`S = 目标身高 / 参考像素高度`）；`BLENDER_EEVEE` + `Standard` 色彩管理（`10` 采样迭代 / `64` 采样终稿）；固定 6 台 85mm 相机：`01_front`、`02_side`、`03_back`、`04_hero_34`、`05_face_closeup`、`06_hands_closeup` + 三点柔光与轮廓背光。
 2. 【4 大模块域独立可重跑脚本】`build.py` 保留不可变快照 `stages/iter_NN.blend`：
    - A 域（头部/面部/三层发）：眼周与嘴周 ≥ 2~3 圈环形布线 + **`Data Transfer` 球形顶点法线编辑**消除脸部脏阴影 + 微凹眼眶与独立 3D 弯曲上下睫毛；头发分 `Hair_Front/Side/Back` 与三层纵深（内层暗影发底壳 + 饱满**菱形/新月截面**主发簇与头顶发缝起伏 + 6~12 缕外层游离碎发/呆毛 + **额头刘海投影** + **发根到发尾渐变**）。
