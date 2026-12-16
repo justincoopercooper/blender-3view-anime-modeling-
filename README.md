@@ -1,28 +1,36 @@
-# blender-3view-anime-modeling (V6.1)
+# blender-3view-anime-modeling (V6.2)
 
-A production-oriented **V6.1 anime 3D character reconstruction skill** for Blender. It combines a structured **4-round relay (`R1 -> R3 -> R2 -> R4`)**, Clean Core / reference-model study & topology reuse, colored pure-white-background component 3-view prep, textured/white-mesh multi-view 3D generation with mandatory retopology, dual-process empty-scene readback QA, offline Chinese review books, and 4 explicit human review gates.
+Build anime characters in Blender through a four-round relay (`R1 -> R3 -> R2 -> R4`). Start from the artwork and a character name. Gate 1 presents component images and a reuse plan even when an optional reference GLB lacks rigging and expressions.
 
 For missing 2D views, open **GPT Image Playground**. The skill prefers `gpt-image-playground` with the original art as input and 2K output where supported. If unavailable, the fallback is `codex-image2` with a user-selected model. External uploads need explicit approval for the provider. Review generated views against the originals at Gate 1. See [the reference workflow](SKILL.md#reference-image-generation).
+
+## Local studio edition
+
+The public repository includes the workflow and discovery tools. For a private installation, copy the authorized studio kit's `assets/`, `skills/` and `viewer/` beside `SKILL.md` and place its original README there as `STUDIO.md`. Keep these resources private. Alternatively keep the original studio separate in `anime-character-studio/` near your project or set `ANIME_CHARACTER_STUDIO` to its root. No per-character path configuration is required for a standard installation.
+
+From the project, run `python <skill-dir>/scripts/discover_assets.py --character nova` with Python 3.11+. Optional arguments include `--actor female`, `--model relative/path.glb` and `--studio ../studio`. The report separates donor candidates, optional references, artwork, guides, viewer and proposed workspace. Check donor compatibility in Blender before reuse. Keep local report paths out of published files.
 
 ## Package Contents
 
 ```text
 blender-3view-anime-modeling/
-├── SKILL.md                         # V6.1 4-round relay workflow & acceptance contract
+├── SKILL.md                         # V6.2 4-round relay workflow & acceptance contract
 ├── SKILL_V4_5.archive.md            # Archived V4.5 skill
 ├── README.md                        # Overview and quick start
 ├── README_V4_5.archive.md           # Archived V4.5 README
 ├── scripts/
+│   ├── discover_assets.py           # Read-only local discovery and GLB classification
 │   ├── slice_turnaround.py          # Slicer for clean, evenly spaced sheets
 │   ├── compare_fixed.py             # Fixed pixel-frame QA comparison
 │   └── compare_turnaround.py        # Legacy subject-normalizing comparison
 └── tests/
+    ├── test_discover_assets.py      # Donor discovery and Gate 1 regression tests
     └── test_compare_fixed.py        # Unit tests for fixed-frame metric behavior
 ```
 
 > **Note on Binary Assets:** This public skill package ships workflow specifications and QA scripts only—no restricted third-party `.blend`, `.vrm`, or `.pmx` binaries are included. Keep local Clean Core or reference models strictly in your private local studio directory.
 
-## Key V6.1 Capabilities
+## Key V6.2 Capabilities
 
 1. **Phase 0 Delivery Profiles**: Automatically adapts topology, shaders, and rig/physics requirements for **Web/Game `.glb`**, **Blender Still/Turntable Render**, or **Animatable `VRM 1.0 / PMX / Unity`**.
 2. **Component 3-Views & Reference Study/Reuse (Gate 1)**: Preserves immutable canonical art, prepares derived crops or isolated **pure-white-background full-color** component 3-views (`refs/components/`), and studies/reuses clean base topology/rigs/shaders from local Clean Core or user-supplied reference models while rebuilding character-defining hair, face, and outfits.

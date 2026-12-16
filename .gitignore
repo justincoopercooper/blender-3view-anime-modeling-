@@ -1,2 +1,13 @@
 __pycache__/
 *.py[cod]
+
+# Local studio package and project outputs are private.
+/assets/clean_core/
+/viewer/
+/skills/anime-*/
+/STUDIO.md
+/workspace/
+*.blend*
+*.vrm
+*.pmx
+*.zip
