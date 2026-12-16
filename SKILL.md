@@ -1,367 +1,246 @@
 ---
 name: blender-3view-anime-modeling
-description: Reconstruct stylized anime characters in Blender from supplied views with component-level 3-view prep/image generation, reference-model study & topology/rig reuse, per-part modeling or multi-view image-to-3D assembly, mandatory retopology & anime face normal smoothing, fixed-camera fitting, and 4-gate visual review.
+description: Reconstruct stylized anime characters in Blender from supplied views using a 4-round relay (R1 bald head + 5-layer eyes & dual-mask QA, R3 smooth-crown volumetric hair + normal transfer, R2 seamless mid-neck weld & body, R4 layered outfits + mask-protected body), with Clean Core / reference-model study & reuse, colored pure-white-background component 3-views, textured/white-mesh multi-view 3D generation, dual-process readback QA, and 4 human review gates.
 ---
 
-# Blender Anime Character Reconstruction (V5.2)
+# Blender Anime Character Reconstruction (V6.0)
 
 ## Purpose and Limits
 
-Use this skill to create an editable stylized 3D interpretation of supplied character art. The goal is the best-supported match to the supplied views while keeping the model coherent from views that were not supplied.
+Use this skill to build an editable, inspectable, production-grade stylized 3D anime character in Blender from authorized character art. The goal is the strongest supported likeness to the supplied views while maintaining clean 360-degree volume, deformation, and target-runtime readiness.
 
-This skill does not promise "1:1", "100% faithful", or a fidelity percentage. Sparse drawings do not uniquely determine hidden geometry, perspective, or materials. The workflow can guarantee traceable references, fixed comparison conditions, visible discrepancies, deliberate asset selection, and honest review gates; it cannot guarantee that a user will consider the result sufficiently similar.
+This skill does not promise "1:1" or a fidelity percentage. Sparse drawings do not uniquely determine hidden geometry, perspective, or materials. Separate four outcomes throughout the project and never use one as proof of another:
 
-Separate these outcomes throughout the project:
-
-- **Source-view fit:** How well the model matches each authoritative supplied view.
-- **Character likeness:** Whether the result reads as the same character to the user.
-- **Unseen-view coherence:** Whether the volume, construction, and style remain plausible in unsupported views.
-- **Production readiness:** Whether the editable file, materials, rig, and exports meet the requested technical target.
-
-Do not use success in one category as proof of success in another.
-
-### Research Basis
-
-The 2026 paper *3D Character Reconstruction from Hand-drawn Model Sheets* uses a generated base mesh, drawing decomposition, cross-view alignment, and layered appearance reconstruction. It reports appearance fidelity, geometric alignment, and novel-view consistency separately. Treat this as evidence for a staged hybrid workflow, not as a universal guarantee or a requirement to use that paper's implementation. DOI: `10.1111/cgf.70323`.
+- **Source-view fit:** Fixed-frame pixel/silhouette alignment to authoritative views.
+- **Character likeness:** Whether the result reads as the same character to the user (owned strictly by the user).
+- **Unseen-view coherence:** Plausible 360-degree volume, smooth crown lighting, and zero clipping in unsupported views.
+- **Production readiness:** Clean topology, materials, expressions, rig, physics, and verified target exports.
 
 ## Operating Rules
 
-1. Treat user-supplied source art as immutable. Keep a manifest of source files and make derived crops, masks, and annotations as separate files.
+1. Treat user-supplied source art as immutable (`canonical`). Save derived crops, masks, and annotations separately.
 2. Classify every visual input as `canonical`, `derived`, `generated hypothesis`, or `model render`. Generated material never silently becomes canonical.
-3. Do not invent unseen details with confidence. Record uncertainty and ask only when the choice materially affects the model or its intended use.
-4. Do not claim likeness acceptance from an IoU, edge score, render count, technical checklist, or agent self-review. The user owns the likeness gate.
-5. Do not add detail to compensate for a major proportion, silhouette, or face mismatch.
-6. Use the user's named project directory. Do not change unrelated files or take over an unidentified live Blender scene. Prefer a separate background Blender process for isolated work.
-7. Never send source art to an external service without explicit user approval. When the user asks to reuse available assets, relevant no-cost CC0 assets may be imported; use CC-BY only when required attribution can be delivered. Ask before paid, commercial-restricted, or unclear-license assets.
-8. Keep scripts repeatable and outputs attributable to an iteration. Do not overwrite the last reviewed checkpoint.
+3. Never claim likeness acceptance from IoU, edge score, render count, or agent self-review. The user owns the likeness gate.
+4. **Never sculpt an anime face from scratch using blind Python primitives.** Start heads/bodies from a clean anime-topology base (local `Clean Core`, user-exported VRoid `.vrm`, CC0/MIT anime base, or an approved multi-view quad head shell + retopology).
+5. **Never redistribute or push restricted third-party binary assets** (such as restricted Clean Core `.blend`/`.vrm` or non-redistributable `.pmx` files) to public Git repositories or LAN viewers.
+6. Use the user's named project directory (`workspace/<CHAR_ID>/`). Do not overwrite the last reviewed checkpoint or modify an unidentified live Blender scene; prefer isolated background Blender processes.
+7. Never upload source art to an external cloud service without explicit user approval. Prefer free local engines (e.g., local Hunyuan3D-2/2.1, TRELLIS, TripoSG) before paid cloud APIs unless the user approves cloud generation (e.g., Tripo Smart Mesh P2).
+8. Keep scripts repeatable, log tool versions/parameters/SHA-256 hashes, and verify every round with **dual-process independent empty-scene readback** (`.blend` in Process A, exported `.glb`/`.vrm` in Process B).
 
-When Blender MCP is available, call `get_addon_status` once before deciding which asset libraries or generators are usable. Before any operation in the live scene, call `get_scene_info` and confirm the open file belongs to this project. If the scene is unknown or belongs elsewhere, do not modify it; use a project-local background Blender process.
+When Blender MCP is available, call `get_addon_status` once before deciding which asset libraries or generators are usable, and call `get_scene_info` before touching a live scene.
 
-## Workflow Overview
+## Four-Round Relay Architecture & 4 Human Review Gates
 
-| Phase | Work | Exit evidence |
+Prefer the **R1 -> R3 -> R2 -> R4** relay so bare-face likeness and smooth hair-crown volume are locked before full-body proportion fitting and collar/shoulder collision checks. When an approved body already exists, run **R1 -> R2 -> R3 -> R4** (R3 attaches hair to `body.blend` and completes SpringBone + shoulder collision checks).
+
+| Round / Phase | Work & Core Focus | Outputs & Exit Evidence |
 |---|---|---|
-| 0. Brief | Establish target use, fidelity priorities, output requirements, and external-service permission | Short project brief |
-| 1. Source and asset audit | Inspect canonical views and inventory relevant reusable assets | `reference_manifest.md`, `asset_manifest.md`, uncertainty list |
-| 2. Registration | Establish image coordinates, axes, scale, and fixed QA cameras | Camera/registration record and reference planes |
-| 3. Candidate blockout | Establish a compliant anime head/body base or component-level blockout (and optional per-part image-to-3D candidates) | Same-frame clay renders; user selects direction |
-| 4. Shape fitting | Fit head/hair/body/garment components independently, fixing largest multi-view and identity errors before details | Fixed-frame overlays, measurements, mismatch list |
-| 5. Appearance | Apply source-led colors, linework, materials, and reused texture/node assets | Neutral and styled renders |
-| 6. Production features | Add requested topology, expressions, rigging, physics, or accessories | Feature-specific tests |
-| 7. Handoff | Reopen and test the editable file and requested exports | Technical QA report and user-approved final renders |
-
-Phases are gates, not a fixed number of iterations. A project that only needs a static character should not be forced through rigging or physics.
+| **Phase 0: Brief & Delivery Profile** | Set target runtime profile (`Web/Game .glb`, `Blender Render`, or `Animatable VRM 1.0 / PMX / Unity`), source paths, and tool permissions | Project brief & delivery profile |
+| **Phase 1: Source, Component 3-Views & Reference Study** | Audit canonical views, prepare colored pure-white-background component crops/3-views (`refs/components/`), inspect local Clean Core or user-supplied reference models | `reference_manifest.md`, `asset_manifest.md`, **Gate 1** |
+| **Phase 2: Fixed Camera Registration** | Lock metric coordinates (`+Z` up, `-Y` forward, `+X` character left), global scale, and orthographic QA cameras | `qa/camera_registration.json` |
+| **Round R1: Bald Head & 5-Layer Eyes** | Bald 4-view sheet -> clean quad head shell (Tripo P2 / local Hunyuan3D + retopo / Clean Core fit) -> closable eyelids + 5-layer eyes + 5 eye controls + expression transfer + Mask A/B ~1px eye QA | `r1_head/head.blend`, `head.glb`, dual-mask diff |
+| **Round R3: Volumetric Hair & Normal Transfer** | Native Blender scalp cap + continuous dome crown + spherical-proxy Normal Transfer (baked custom split normals) + hidden roots + hair bone chains + BVH zero-intersection | `r3_hair/hair.blend`, `hair.glb` (or `hair.vrm`) |
+| **Round R2: Seamless Mid-Neck Weld & Body** | Proportion/neck-length/barefoot calibration, all-quad shared-vertex mid-neck weld, 5-direction raking clay light check, 53-bone humanoid + 30 fingers + 18 VRM presets + SpringBone | `r2_body/body.blend`, `body.vrm`, **Gate 2** |
+| **Round R4: Layered Outfits, Shoes & Shading** | Inner-to-outer layered garments (native Blender or textured component 3D -> retopo + bake), Plan A zero-delete `Mask.*` body protection, removable `Outer.*` layers, 0 UV overlap, PBR/anime shading, unified shoe grounding `Z=0`, multi-pose BVH zero-intersection | `r4_outfit/character.blend`, `character.vrm` / `.glb`, **Gate 3 & Gate 4** |
 
 ### Standard 4 Human-in-the-Loop Gates
 Pause for user visual sign-off at these four checkpoints (autonomous small-step fitting/retopology is allowed between gates):
-1. **Gate 1 — Component 3-View & Reference Plan:** Approve component crops/generated single-part 3-views (`refs/components/`) and the reference-model study/reuse plan.
-2. **Gate 2 — Head + Full-Body Clay Blockout Assembly:** Judge character likeness and silhouette in fixed-frame clay renders before detailed shading.
-3. **Gate 3 — Color & Anime Shading Review:** Verify clean face normals, toon/PBR material readability, and source color match.
-4. **Gate 4 — Final Export & Technical Acceptance:** Confirm reopened `.blend` and target runtime exports (`.glb` / `.vrm` / `.pmx` / renders).
 
-## Phase 0: Brief and Safety
+1. **Gate 1 — Component 3-View & Reference Plan:** Approve component crops/generated colored single-part 3-views (`refs/components/`) and the Clean Core / reference-model study & reuse plan.
+2. **Gate 2 — Head + Hair + Full-Body Clay Assembly:** Judge bare face (plus R1 dual-mask eye diff), smooth hair crown, neck weld, and full-body silhouette in fixed-frame raking-light clay renders before final outfit shading.
+3. **Gate 3 — Color, Texture & Anime Shading Review:** Verify clean anime face normals, eye readability, garment PBR/toon material fidelity, and source color match.
+4. **Gate 4 — Final Export & Interactive Acceptance:** Confirm dual-process readback (`.blend` + `.vrm`/`.glb`), offline Chinese review book (`review/index.html`), and local 3D viewer playback.
 
-Record:
+---
 
-- Project root and canonical source paths.
-- Intended use and **delivery profile** (automatically switch topology, shading, and rig standards in Phase 0):
-  - **Web / Game Runtime (`.glb`)**: lightweight retopologized meshes, Three.js/WebGL-compatible Principled PBR or baked toon textures, clean Draco/WebP export checks.
+## Phase 0: Brief and Delivery Profile
+
+Record once (do not re-ask already supplied facts):
+
+- Project root (`<PROJECT_ROOT>`), character ID (`<CHAR_ID>`), and canonical source paths (`<REF_SHEET_PATH>`).
+- **Delivery profile** (automatically switches topology, shading, and rig standards):
+  - **Web / Game Runtime (`.glb`)**: Lightweight retopologized meshes, Three.js/WebGL-compatible Principled PBR or baked toon textures, verified Draco/WebP export, clean alpha masks.
   - **Blender Still / Turntable Render**: Blender-native anime toon/SDF shaders, custom face normals, and outline modifiers allowed without real-time export constraints.
-  - **Animatable Character (`VRM` / `PMX` / `Unity`)**: clean quad deformation loops, standard humanoid rig, named facial expression shape keys, and secondary hair/skirt physics checks.
-- Priorities when requirements conflict: source-view likeness, coherent 360-degree volume, exact illustration style, editability, runtime performance.
-- Required deliverables and supported formats.
-- Whether cloud image/3D generation or paid/restricted asset downloads are allowed. If the user asks to reuse assets, suitable no-cost CC0 assets are allowed; CC-BY assets require deliverable attribution.
-- Which Blender session, if any, is known to belong to this project.
+  - **Animatable Character (`VRM 1.0` / `PMX` / `Unity`)**: Clean quad deformation loops, standard 53-bone humanoid rig (with 30 finger bones), full expression shape keys + 18 VRM 1.0 presets (`neutral` unbound), and `VRMC_springBone` + colliders.
+- Allowed local/cloud tools: local free engines (e.g., local Hunyuan3D-2/2.1, TRELLIS, TripoSG), cloud image/3D generation (e.g., Tripo Smart Mesh P2), and asset reuse scope.
 
-If the user has already supplied these facts, do not ask again. If a conflict is likely to change the result, show the trade-off and ask before committing to a representation.
+---
 
-## Phase 1: Source and Asset Audit
+## Phase 1: Source Audit, Component 3-Views & Reference Study/Reuse
 
-### Source audit
+### 1.1 Canonical Source Audit & Component Breakdown
 
-Visually inspect every supplied view before modeling. Create `reference_manifest.md` with:
+Inspect every supplied view before modeling and create `reference_manifest.md` (paths, dimensions, orthographic vs. perspective, landmarks, occlusions, asymmetries, view conflicts).
 
-- File path, dimensions, color mode, and whether the view is front, side, back, or another angle.
-- Whether it is an orthographic design view, a perspective illustration, or uncertain.
-- Subject bounds, visible landmarks, occlusions, and apparent alignment differences.
-- Which details are directly supported, inferred, or unknown.
-- Any contradictions between views and the chosen authority for each conflict.
+Decompose the character into 5 standard Blender Collections under one global scale—never treat an anime character as a single fused mesh:
 
-Do not regenerate full-body supplied views merely because this skill can generate images. When the user lacks an angle or detail, first decide whether it is needed for the requested output. Ask for an authoritative drawing when the missing feature is identity-critical. If the user explicitly wants a generated proposal, label it as a hypothesis, compare it to the canonical art, and never use it as a measurement source without approval.
+1. **`01_Head_Face`**: `head_base` (skull/jaw/upper-neck loop), 5-layer `eyes`, `brows_lashes`, `mouth_interior` (cavity, upper/lower teeth, tongue).
+2. **`02_Hair`**: `hair_base` (scalp cap), `hair_front` (bangs), `hair_side` (cheek-framing clumps), `hair_back` (rear dome & tails).
+3. **`03_Body_Hands_Shoes`**: `body_base` (zero-deletion mesh with switchable `Mask.*` slots), `hands`, `socks_shoes`.
+4. **`04_Garments`**: inner-to-outer layers (`top_garment`, `neckwear`, `lower_garment`, removable `Outer.*` layers).
+5. **`05_Props`**: hairpins, emblems, bags, hats, weapons.
 
-### Component-Level Reference Prep and Image Generation
+### 1.2 Component-Level 2D Prep (Colored on Pure White Background)
 
-Anime characters fail when treated as a single fused surface. Before modeling or running image-to-3D, decompose the character into editable components and prepare component-level references under `refs/components/`:
+Save component references under `refs/components/`:
 
-- **Standard anime component breakdown** (adapt to the design; omit unused parts):
-  1. **Head & Face (`01_Head_Face`)**: `head_base` (skull/jaw/neck envelope), `eyes` (eye whites, iris, highlight as separate layers/materials), `brows_lashes` (eyelashes, eyebrows, eyeliner), `mouth_interior` (cavity/teeth if needed).
-  2. **Hair (`02_Hair`)**: `hair_base` (scalp cap), `hair_front` (bangs/fringe clumps), `hair_side` (cheek-framing clumps), `hair_back` (rear envelope, ponytails, or braids).
-  3. **Body & Extremities (`03_Body_Hands_Shoes`)**: `body_base`, `hands`, `socks_shoes`.
-  4. **Garments (`04_Garments`)**: `top_garment` (shirt/jacket/collar/sleeves), `neckwear` (tie/ribbon/scarf), `lower_garment` (skirt/pleats/trousers with real layer separation).
-  5. **Props & Accessories (`05_Props`)**: hairpins, emblems, bags, weapons, or floating accessories.
-- **Derived component crops (`derived`)**: Crop high-resolution, clean-boundary views of individual components (e.g., `head_front/side/back`, `collar_tie`, `skirt`, `shoes`, `prop`) from the canonical turnaround without modifying the original sheet.
-- **Optional component-level image generation (`generated hypothesis`, requires explicit user approval if external)**: When a specific garment, hair rear/side layer, shoe, or prop is occluded or lacks clean multi-angle views, generate **isolated, clean white-background component orthographic/3-view sheets** (front/back/side of one component per sheet, neutral lighting, matching the canonical style) rather than regenerating the whole character. Label every generated sheet as `generated hypothesis`, verify silhouette/proportions against the canonical full-body views, and pause at **Gate 1** before feeding it to 3D generation or detailed modeling.
+- **Derived component crops (`derived`)**: Losslessly crop high-resolution, clean-boundary views of individual components (`head`, `collar_tie`, `skirt`, `shoes`, `prop`) from the canonical sheet without altering the original.
+- **Optional component-level 3-view / 4-view image generation (`generated hypothesis`, requires explicit approval if external)**:
+  - When a component is occluded or lacks clean multi-angle views, generate **isolated, pure-white-background, full-color, full-texture-detail component orthographic 3-views/4-views** (clean white background for masking/alignment, while the component itself preserves full canonical colors, patterns, and material details—not blank white lineart).
+  - For **R1 Head**, generate one 4-column, strictly orthographic, equal-scale, pure-white-background **bald head sheet** (`r1_head/input/bald_sheet.png`, left-to-right: Front, Character-Left, Character-Right, Back; hair/hats/eyelash ridges/props/text/cast shadows removed; closed neutral lips; aligned crown/eye-line/chin/neck-bottom), then slice at identical height bounds into `front.png`, `left.png`, `right.png`, `back.png`.
+  - Label every generated sheet as `generated hypothesis`, verify proportions against canonical views, and pause at **Gate 1**.
 
-### User-Provided Reference Models (Study & Reuse Protocol)
+### 1.3 Local Clean Core & User-Provided Reference Models (Study & Reuse Protocol)
 
-When the user supplies one or more reference 3D models (`.pmx`, `.vrm`, `.blend`, `.glb`, `.fbx`), treat them as **both a structural study source and a topology/rig/shader reuse candidate** under clear boundaries:
+Check local project/studio assets first (including any local `assets/clean_core/<gender>/` with `<gender>.blend`, `<gender>.vrm`, `anchors.json`, `core.json`), Blender Asset Libraries, and any user-provided reference 3D models (`.pmx`, `.vrm`, `.blend`, `.glb`, `.fbx`):
 
-1. **Isolated structure study (always first)**: Load the reference model in a separate background Blender process (using `mmd_tools` for `.pmx`, VRM importer for `.vrm`, etc.) to document its component breakdown, polygon budget, head/face topology loops, face normal smoothing method, material slots/shader setup, rig hierarchy, expression shape keys, and physics setup without modifying the original file.
+1. **Isolated structure study (always first)**: Inspect the reference model in a separate background Blender process (using `mmd_tools` for `.pmx`, VRM add-on for `.vrm`) to document component breakdown, polygon counts, head/face loops, face normal smoothing method, material slots/shaders, rig/finger bones, expression shape keys, and physics setup without modifying source files.
 2. **Reuse the clean foundation, rebuild character-defining identity (anti-reskin rule)**:
-   - **Prefer reusing / adapting**: clean anime head/face edge-loop topology, body proportions, hands/shoes, humanoid skeleton/weights, and anime toon shader / normal-transfer setups.
-   - **Must rebuild or heavily reshape to canonical 3-views**: hair clumps/bangs, eye shapes & facial textures, signature outfits/collars/pleats, and distinctive accessories—never turn the target character into a lazy reskin of the reference model.
-3. **Provenance & usage scope**: Record the reference model's path, readme/comment terms, and intended distribution scope in `asset_manifest.md` (e.g., personal local non-commercial edit/study vs. CC0/VRoid publishable asset) so restricted components are never accidentally redistributed.
+   - **Prefer reusing / adapting**: Clean anime head/face edge-loop topology, body proportions, hands, humanoid skeleton/weights, expression semantics (`anchors.json` / `core.json`), and anime toon shader / normal-transfer setups.
+   - **Must rebuild or heavily reshape to canonical 3-views**: Hair clumps/bangs, eye shapes & facial textures, signature outfits/collars/pleats, and distinctive accessories—never produce a lazy reskin.
+3. **Provenance & usage scope**: Record every reused asset's path, readme/comment license terms, and distribution scope in `asset_manifest.md` (and `asset_credits.md` for CC-BY). Never redistribute restricted Clean Core or third-party PMX binaries publicly.
 
-The bundled `slice_turnaround.py` is only for clean, evenly spaced, light-background sheets with a known view order. Check its output visually, retain the original sheet, and do not trust automatic segmentation if labels, shadows, props, or overlapping figures are present. Crop manually with recorded pixel bounds when necessary.
+---
 
-### Asset and material discovery
+## Phase 2: Registration and Fixed QA Cameras
 
-Before building a component or creating its material from scratch, search relevant, bounded locations in this order:
+1. Use meters, Blender `+Z` up, `-Y` forward, `+X` character left (screen right in front view). Explicitly log axis conversions on export.
+2. Establish one global character scale and fixed orthographic QA cameras for every authoritative view (Front, Back, Left/Right 90°, plus ±35°–45° three-quarter and top/bottom inspection cameras).
+3. Lock render resolution, camera transforms, orthographic scale, pose, and framing across all iterations. Never crop each subject to its own bounding box or independently recenter before comparison.
+4. Save camera transforms in `qa/camera_registration.json`.
 
-1. The active project: existing `.blend` files, collections, linked libraries, textures, node groups, meshes, and prior approved renders.
-2. This skill package and sibling project assets explicitly supplied by the user.
-3. Blender Asset Browser libraries configured in Blender preferences and any asset folders the user names.
-4. Installed local tools or libraries that can provide a suitable asset without sending source art elsewhere.
-5. External asset libraries when the user's request covers asset reuse and the license is compatible. A request to reuse available assets covers suitable no-cost CC0 assets and CC-BY assets when attribution can be delivered; it does not authorize cloud image/3D generation or paid/restricted assets.
+---
 
-Look for assets that match the actual need: base anatomy, hands, shoes, hair curves/cards, garment pieces, props, eye or skin shaders, cloth/leather textures, procedural nodes, outline setups, HDRIs, brushes, and retopology helpers. A matching material or node group is as useful as a mesh.
+## Round R1: Bare Head, 5-Layer Eyes & Dual-Mask Eye QA
 
-For every selected asset, record its path/source, intended use, license/provenance, scale, topology/UV requirements, required edits, and whether it survives the target export. Reuse an asset only if its shape, style, quality, and rights are suitable. Do not import an asset library wholesale or use a convenient generic base that makes the character less recognizable. If no suitable asset exists, say so in the manifest and create only the needed component.
+Work in `workspace/<CHAR_ID>/r1_head/`. Deliver head, ears, upper neck ring, eyes, lashes/brows, and mouth interior only (no hair, hat, body, or clothing).
 
-Do not assume that this skill package contains ready-made models or materials. Inventory its actual files. Do not report an asset as available until it has been found and inspected.
+### 1. Native Quad Head Shell
+Choose based on available tools (never blind Python face sculpting):
+- **Option A (Approved Cloud Quad Generator — e.g., Tripo Smart Mesh P2)**: Submit the 4 bald views mapped strictly by view field (`front`, `left`, `right`, `back`), `quad=true`, `face_limit=8000`, `texture=false`, exporting same-task `input/head.fbx` (primary quad work file) + `input/head.glb` (geometry check) + official preview.
+- **Option B (Free Local Multi-View 3D — e.g., local Hunyuan3D-2/2.1, TRELLIS, TripoSG)**: Submit the 4 bald views to generate a high-res bald head mesh, then run clean quad retopology in Blender before eye/mouth reconstruction.
+- **Option C (Clean Core / VRoid Base Fit)**: Fit a clean anime base head (e.g., `clean_core/<gender>` or user-exported `.vrm`) directly to the canonical 3 views.
 
-### Blender MCP Asset Search
+Preserve natural 3D cheek fullness, orbital curvature, and jawline from ±35°/±45°/90° clay renders; never pinch cheeks or flatten eye sockets to chase a 2D front silhouette.
 
-If Blender MCP exposes asset tools, use them instead of guessing what is installed:
+### 2. Closable Eyelids, 5-Layer Eyes & 5 Eye Controls
+- **Projection vs. Depth**: Register front orthographic `(X, Z)` from canonical landmarks while taking `Y` depth from the native orbital curvature so the eye cross-section at 90° is nearly vertical (not bulging forward or lying flat).
+- **Closable Eyelids**: Build concentric quad rings around the eye opening so upper and lower lids meet on a single 3D closure arc with inward lid walls tangent-continuous to the face shell. Add sculpted 3D eyelash clusters and lower-outer corner folds that move with the lid margin. Verify with strong directional side light (textures off) for zero seams or collapse.
+- **Two-Stage Eye Build**:
+  1. Stage 1: Single curved proxy surface matching canonical iris size, pupil position, sclera ratio, and gaze (keep hidden as reference; do not export).
+  2. Stage 2: Split into **5 layers** sharing orbital curvature—(1) sclera + upper-lid shadow tucked behind lid walls, (2) clean iris (pupil/glint removed), (3) independent pupil, (4) pole-free highlight arc, (5) lower-lid tear film. Verify zero z-fighting, zero edge gaps at 90°/upward angles, and zero skin clipping during eye look.
+- **5 Independent Eye Controls**: Add `PupilSmall`, `PupilLarge` (mutually exclusive), `GlintOff` (0 visible highlight pixels at 1.0), `GlintShift` (no double glint), and `Tears` (retracts on blink).
 
-1. Read `get_addon_status` and record which libraries and generators are enabled.
-2. Search enabled libraries with `search_assets` using a component-specific query. Prefer `polyhaven` for CC0 PBR textures/HDRIs; inspect `sketchfab` and `polypizza` results for specific props or reusable components. Use previews before importing when available.
-3. Verify the exact asset page/license before use. Use suitable CC0 assets directly. Use CC-BY only when the credit can be included in `asset_credits.md` and the target permits it. Sketchfab licenses vary; do not use non-commercial, paid, restricted, or unclear-license assets without approval.
-4. Import only a selected result with `import_asset`. For Poly Haven textures, provide the target object(s) in `apply_to` so the created material is actually assigned. Choose resolution for the intended camera distance, not the maximum by default.
-5. Check the imported result in Blender: world bounding box, orientation, material assignment, UVs, visible scale, and target-format compatibility. Asset tools may return models at arbitrary scale.
-6. Record the asset ID/source, license, intended objects, edits, and required credit in `asset_manifest.md`; keep a user-facing `asset_credits.md` whenever attribution must ship with the project.
+### 3. Restrained Anime Lips, Mouth Interior & Expression Transfer
+- Keep resting lips as a clean, restrained, closable anime line (no thick realistic protruding lips). Build deep mouth cavity, upper/lower teeth, and single-shell tongue; verify zero teeth poke-through when closed and zero back-wall gaps on wide open.
+- Transfer expressions from `clean_core/<gender>` using `anchors.json` and verify against `core.json` `peaks_mm` (female 191 + 5 = 196, male 193 + 5 = 198, excluding Basis; all non-Basis weights reset to 0). Bake morph targets into every driven mesh (not just the main face).
+- Keep the neck bottom as a single open, horizontal, non-branching ordered loop; record vertex order, centerline, perimeter, Z delta, and vertex groups.
 
-Search and preview before import. A search result is not an asset in the scene. Do not use a complete third-party character as a shortcut for a character-specific reconstruction unless the user explicitly requests that approach. A generated object is one component candidate, not a whole finished scene; generation may cost credits, so confirm the specific paid action before calling it.
+### 4. Dual-Mask Pixel-Level Eye QA (Mandatory)
+Render original-resolution orthographic targets, readback projections, and red-cyan diff overlays in `qa/` (red = missing, cyan = extra):
+- **Mask A (Eye Opening)**: All visible inner-eye layers inside the eyelids (sclera, iris, pupil). Check inner corner, peak arch, outer opening, and sclera margin.
+- **Mask B (Peri-ocular Ink Lines)**: Upper/lower eyeliner, outer corner fold, and all eyelash clusters (exclude brows, iris outline, hair).
+- Report per-eye, per-mask `IoU`, missing/extra pixels, mean/P95/max bidirectional boundary distance (px). Target ~1 px error on clean primary contours; fix Mask A before Mask B.
 
-## Phase 2: Registration and QA Cameras
+---
 
-1. Establish the character axis, ground plane, target scale if known, and a camera for every authoritative view.
-2. Use orthographic projection only when supported by the source. If the original drawing has perspective, document the approximation instead of calling it a true orthographic blueprint.
-3. Keep render resolution, camera transforms, orthographic scale, pose, and framing unchanged across iterations.
-4. Prefer rendering at the exact source image dimensions. If input dimensions differ, define and record one explicit image-to-world/image-to-render transform for that view, then freeze it. Never crop each subject to its own bounding box, scale each render to fill a canvas, or independently recenter reference and render before comparison.
-5. Map pixels to Blender units from known height or landmarks only after validating the image bounds and foot/ground line. Use one global character scale; do not fit each view's height independently.
-6. Save camera names and transform values in `qa/camera_registration.json` or an equivalent project record.
+## Round R3: Volumetric Hair, Smooth Crown & Normal Transfer
 
-Perspective hero cameras are for presentation only. They do not replace the fixed cameras used to judge supplied views.
+Work in `workspace/<CHAR_ID>/r3_hair/` using native Blender curves, meshes, materials, and bones (no flat cards replacing hair volume; no fused AI hair blob). Inherit R1 face, 5-layer eyes, morphs, and neck loop **100% losslessly**—resolve collisions by editing hair, never by shrinking the head or moving eyes.
 
-## Phase 3: Candidate Blockout
+- **Layered Hair Construction**:
+  1. **Scalp cap (`hair_base`)**: Hugs the skull inside the hairline with forehead/nape clearance so upward/oblique views never leak bald scalp.
+  2. **Continuous Dome Crown**: Build a smooth, unified dome with shallow, thick, slightly arched overlapping tiles following one shared hair flow—eliminate garlic-clove/banana-bunch grooves or "headband" step seams across the top.
+  3. **Hidden Roots & Varied Tips**: Taper and bury every sub-clump root inside the parent layer (verify from rear/below for zero blunt stumps). Vary tip length, thickness, and taper naturally.
+- **Spherical-Proxy Normal Transfer (Anti-Headband Rule)**: After locking geometry, transfer smooth normals from a skull-fitted sphere/ellipsoid proxy onto the crown and upper outer hair surfaces, blending back to native clump normals along the lower sides and tips. Bake into custom split normals and remove runtime proxy dependencies. Verify under orbiting raking side light that the specular band flows seamlessly across crown layers with zero dark seams.
+- **Unified Hair Shading & Secondary Bones**: UV-unwrap root-to-tip with one cohesive base color + subtle strand variation. Add secondary hair bone chains under `Head` (bangs, side locks, rear/tails) and run BVH triangle-mesh intersection checks across neutral, head turns, pitch, and expressions (**0 critical head-hair intersections**).
 
-Start with the least expensive useful representation: a gray/clay blockout with broad body volumes, head volume, and major hair and clothing masses. Do not begin with final textures, detailed hair strands, rigging, physics, or high-sample renders.
+---
 
-Choose the starting representation per component rather than forcing one method onto the entire character:
+## Round R2: Seamless Mid-Neck Weld & Full Body
 
-- **Head & Face (highest priority — hybrid base first, no blind Python sculpting)**: **Never** sculpt an anime face from scratch using blind Python primitives. Prefer starting from a clean anime-topology base head/body (a user-exported **VRoid Studio `.vrm`**, a CC0/MIT anime base mesh, or the clean head/body topology of a user-provided reference model under its allowed scope), then fit its silhouette and landmarks to the canonical 3 views. Only fall back to component-level multi-view image-to-3D + retopology when no suitable base mesh is available.
-- **Hair**: Build as separate, editable clump meshes/curves (`hair_base`, `hair_front`, `hair_side`, `hair_back`) rather than a fused helmet or AI-generated solid blob.
-- **Body, Garments, Shoes & Props**: Reuse a clean base mesh, build layered blockouts directly in Blender, or use **component-level multi-view image-to-3D** (below) for complex garments, shoes, or props, followed by **mandatory retopology/cleanup**.
-- **Full-body image-to-3D meshes (e.g., Hunyuan3D / TRELLIS)**: Treat a full-body generated mesh as a **3D proportion/volume reference** or raw geometry donor for garments/props only—never as a finished anime face or fused raw high-poly blob.
+Work in `workspace/<CHAR_ID>/r2_body/`. Import the matching `clean_core/<gender>` `Frame` body + humanoid rig (or compliant anime base body) in rest T-pose; remove only the replaced old head and redundant neck segment.
 
-If comparing a generated mesh to a base-fitted or hand-built blockout, put both in isolated candidate files and render them with identical cameras and materials. A generated mesh is a proposal for volume/topology, not a finished likeness. Do not adopt its face, hair, texture, or hidden details without checking against the source.
+- **Proportion Lock Before Welding**: Compare same-scale orthographic front/side/back views for head-to-body ratio, neck length (chin-to-clavicle normalized by head height), barefoot foot length/ankle width, and shoulder/axilla curve (T-pose & arms-down). Never stretch the lower face or alter crown height to fake proportions.
+- **All-Quad Shared-Vertex Mid-Neck Weld**: Adjust loop density on the body side to match the measured R1 neck ring without twisting. Weld with shared vertices, all-quad bridge, tangent-continuous curvature, unified smooth normals, and matched skin tone (**0 open edges, non-manifold edges, steps, or pinching**). Transition weights smoothly across `Head / Neck / UpperChest / Chest` (normalized, max 4 bones/vertex).
+- **5-Direction Raking-Light Neck Inspection**: Hide hair and inspect front, left, right, back, and rear-oblique strong side-lit clay renders + jaw upward shot + wireframe in rest, head turn, look down/up, and combined poses.
+- **Full Rig, Finger, Expression & SpringBone Verification**: Verify all 53 Humanoid bones + 30 finger bones (individual curl test + fist/wave/point/step/sit poses), all 196/198 expressions, all 18 VRM 1.0 presets (`neutral` strictly unbound), and `VRMC_springBone` hair chains + head/neck/chest/shoulder colliders. Pause at **Gate 2**.
 
-### Optional Multi-View & Component-Level 3D Generation Protocol
+---
 
-Before using an image-to-3D tool, inspect the provider-specific tool schema and current official documentation. Do not assume every Blender generator accepts multiple views: some MCP providers accept one image while another may accept a view folder. Never combine the official views into a collage to work around a single-image endpoint.
+## Round R4: Layered Outfits, Shoes & Appearance
 
-When an approved local or cloud provider (preferring free local multi-view engines such as local Hunyuan3D-2/2.1, TRELLIS, or TripoSG before paid cloud APIs) is used:
+Work in `workspace/<CHAR_ID>/r4_outfit/`. Build garments inner-to-outer (basewear, socks, top/bottom, shoes, removable outer coat/wrap/hat).
 
-- **Generate clean component 3-views first**: Before feeding a complex garment, skirt, shoe, or prop into image-to-3D, prepare clean multi-view images (`front`, `back`, `left`, `right`) under `refs/components/<part>_*.png` (cropped from canon or approved hypothesis sheets) so the 3D generator has multi-angle geometric constraints instead of guessing from one image.
-- **Prefer component-level generation over single-blob full-body generation**: Generate complex pieces separately in **geometry-only/white-mesh** mode first, then **mandatory retopology/decimation and stray-face cleanup** in Blender before assembling onto the master character. Never ship raw uncleaned high-poly AI meshes as final assets.
-- Send separate, unmodified canonical images (or clearly labeled component views) with explicit view labels (`front`, `back`, `left`, `right`); do not pass unverified generated images as canonical views.
-- Keep generated outputs isolated from the approved master model. Record provider, model/version, target component, inputs, output path, cost/credit use, scale/orientation adjustments, and known errors.
-- Recheck generated scale and facing in Blender, clean/retopologize into clean component collections, and run the same fixed-frame comparisons as for any other blockout.
+### 1. Construction & Optional Textured Component 3D Generation
+- **Native Blender Layered Garments (Preferred for primary uniforms, skirts, collars)**: Construct real seams, collar folds, openings, edge thickness, and linings—never project the 2D drawing onto a flat shell or leave open floating edges.
+- **Optional Component-Level Multi-View 3D Generation (For complex shoes, accessories, props, or intricate garment pieces)**:
+  - Feed the clean, colored, pure-white-background component multi-view images (`refs/components/<part>_*.png`) into an approved local (e.g., local Hunyuan3D-2/2.1, TRELLIS, TripoSG) or cloud multi-view 3D generator.
+  - **Prefer textured 3D output (`textured mesh`)** when supported so color/pattern textures can be preserved and baked onto clean UVs during retopology; fall back to geometry-only white mesh only when VRAM is constrained or doing quick volume checks.
+  - **Mandatory Retopology & Cleanup**: Every AI-generated component mesh must undergo retopology/clean decimation, stray-face removal, UV cleanup, and texture baking before assembly into `04_Garments` / `05_Props`. Never ship raw high-poly AI blobs as final assets.
 
-As checked on 2026-12-15, Tencent TokenHub's [Hy3D 3.6 guide](https://cloud.tencent.com/document/product/1823/141364) documents `multi_view_images` and a `Geometry` white-mesh mode; it also says multi-view input uses the front image plus separately labeled additional views, and its `style` option is not supported for multi-image input. Recheck the official guide before a future request because endpoints, costs, and parameters can change.
+### 2. Plan A Body Protection & Removable Outer Layers
+- **Zero-Deletion Body Protection**: Keep 100% of the body mesh vertices, faces, morphs, and weights. Assign switchable transparent mask material slots (`Mask.Torso`, `Mask.Sleeves`, `Mask.Legs`) only to skin reliably covered by permanent garments (`alphaMode=MASK`, alpha `0`, cutoff `>0`). Verify restoring original skin material yields a continuous intact body.
+- **Independent Removable Outer Layers**: Organize removable coats/wraps/hats in dedicated collections (`Outer.Coat`, `Outer.Hat`) with unified parent nodes/prefixes so toggling them leaves zero floating buttons, shadows, or holes in the inner outfit/bare hair. Render full-clothed, per-piece removed, and bare-inner comparisons at fixed cameras.
 
-At this gate, show the user the source views beside the fixed-frame clay renders and identify the three largest visible mismatches. Pause before detail work so the user can reject the direction cheaply.
+### 3. UVs, Anime Shading, Shoe Grounding & Multi-Pose BVH QA
+- **UVs**: Unwrap along real garment seams with matched texel density and margin (**0 UV overlap, 0 out-of-bounds, 0 degenerate triangles** on new garments).
+- **Anime Face & Garment Shading**: For anime faces, use clean smoothed/transferred face normals (or controlled toon/SDF face shading) so harsh realistic nose/cheek shadows never break likeness. For garments, match material microsurface (matte cotton, directional knit, satin highlight, fine-grain leather, metallic hardware) across `Base Color` (sRGB) + `Roughness / Metallic / Normal` (Non-Color), compatible with the Phase 0 delivery profile (`.glb` Principled/baked vs. Blender Toon vs. VRM MToon). Pack all textures and verify exact SHA-256 parity between `.blend` and exported `.vrm`/`.glb`. Pause at **Gate 3**.
+- **Unified Shoe Grounding**: Measure sole/heel thickness and lift the rig + all moving meshes together so both soles rest cleanly on `Z = 0` without squashing ankles.
+- **Cloth/Skirt Bones & Multi-Pose BVH Check**: Rig skirt/coat/tie chains with `VRMC_springBone` + leg/hip/torso colliders. Run world-space evaluated BVH triangle intersection checks across T-pose, idle, raised arms, head turn, bend, and walk strides (**0 critical skin-garment / layer-layer intersections**).
 
-## Phase 4: Shape Fitting
+---
 
-Work from large, identity-bearing forms toward smaller details:
+## Dual-Process Readback, Review Book & Final Handoff (Gate 4)
 
-1. Overall height, head-to-body ratio, pose, shoulder/waist/hem widths, and stance.
-2. Head silhouette, cheek/jaw/chin profile, and hair envelope in front, side, and back.
-3. Face landmark placement and expression visible in the source.
-4. Garment silhouette, layer order, folds, and distinctive accessories.
-5. Local surface details only after the larger forms are accepted.
+For every round (and mandatory at final handoff):
 
-Keep head, face, hair, body, major garments, and distinctive props separate enough to edit independently, organized into clean Blender Collections (`01_Head_Face`, `02_Hair`, `03_Body_Hands_Shoes`, `04_Garments`, `05_Props`) under one global character scale. Choose topology, curves, cards, decals, sculpted surfaces, or a suitable reused asset based on the part and the target runtime. No single construction method is mandatory for every character.
+1. **Dual-Process Independent Empty-Scene Readback**:
+   - Launch two fresh background Blender processes: Process A opens `<round>.blend`; Process B imports `<round>.glb` or `<round>.vrm` into an empty scene.
+   - Compare world-space geometry, vertex-group weights, morph targets, UV/texture SHA-256 hashes, VRM extensions, and pose tests. Log raw file errors separately from importer conversion differences.
+2. **Fixed-Frame Quantitative Diagnostics**:
+   - Use `scripts/compare_fixed.py` (never legacy `scripts/compare_turnaround.py`) on identical-resolution source/render pairs for silhouette IoU, boundary distance, and pixel-space landmark residuals.
+3. **Offline Chinese Review Book (`review/index.html`) + `readback.json` + `report.md`**:
+   - Bundle relative/embedded readback renders: canonical vs. model side-by-side, raking-light clay, wireframe, R1 Mask A/B eye diffs, R3 crown/ear/nape closeups, R2 5-way neck check, R4 outfit toggle shots, and expression tests.
+4. **Interactive Local Viewer Check**:
+   - When a local VRM/GLB viewer (e.g., `viewer/start_viewer.bat` / `viewer/serve.py`) is available, register and test the final model interactively: neutral state, 18 presets, eye controls, blink, head/hair/skirt motion, and outfit toggles. Pause at **Gate 4** for user sign-off.
 
-For anime faces, model the volumes needed for the requested views and use independent linework/decals where that better preserves the drawing. Do not force every illustration stroke into geometry. If a face must deform or animate, make the visible feature representation compatible with that requirement and test it.
-
-Each iteration:
-
-1. Write a short, ordered mismatch list with view, part, evidence, likely cause, and proposed change.
-2. Change one coherent group of causes.
-3. Render the same fixed QA cameras at preview quality.
-4. Compare against the unchanged canonical images in their original pixel frame.
-5. Record whether each priority mismatch improved, worsened, or stayed the same.
-
-If a priority mismatch does not improve after two focused attempts, stop and reassess the camera registration, reference interpretation, asset choice, or required trade-off. Do not burn time adding unrelated detail.
-
-## Phase 5: Appearance and Material Reuse
-
-Choose the look from the source art and delivery target; do not impose fixed roughness numbers or a universal ban on emission.
-
-1. Revisit `asset_manifest.md` for suitable materials, node groups, texture maps, brushes, and lighting assets before authoring new ones.
-2. Build a source-led color/material chart from visible evidence. Record approximate colors and mark colors obscured by lighting or compression as estimates.
-3. For flat anime art, prioritize clean shapes, controlled value bands, facial readability, and intentional outlines. For anime faces, use clean smoothed/transferred face normals (or controlled toon/SDF face shading) so harsh realistic nose/cheek shadows do not break likeness under orbit lighting. Use PBR response only to the degree that it supports the intended orbit/runtime appearance.
-4. If `.glb`/Three.js/Unity/VRM compatibility is required, prefer supported Principled inputs and test the exported material in the target importer. Blender-only toon nodes, unsupported shader graphs, and procedural textures may not transfer; bake or replace them only when needed.
-5. Use image textures, normal/roughness maps, fabric grain, leather, skin, hair, or HDRI assets when available and appropriate. Check resolution, UVs, color space, license, and visual scale. Avoid adding noise that is absent from the reference.
-6. Compare both neutral clay and final styled renders. A material change must not hide a geometry mismatch.
-
-Materials and visual asset usage are project-specific. The skill must report which reusable assets were found, which were used, which were rejected, and why.
-
-## Phase 6: Optional Production Features
-
-Only implement features the user requests or the target requires:
-
-- **Hands and shoes:** inspect source/detail assets, use close-ups, and check silhouette and joint transitions.
-- **Expressions:** derive the base expression from the canonical face. Do not require a generated expression sheet. Ask for expression references when an exact non-neutral expression is important. Shape keys need an explicit deformation test.
-- **Rig:** select a skeleton compatible with the target runtime; verify names, axes, rest pose, weights, and deformation. Do not add a rig merely to make the deliverable look complete.
-- **Secondary motion:** add springs/physics only after the static mesh and rig pass review. Test collision, clipping, and deterministic export behavior.
-- **Accessories:** reuse suitable local assets when available; otherwise model them separately and record uncertain hidden construction.
-
-## Phase 7: Visual Acceptance
-
-### Fixed-frame evidence
-
-For every authoritative view, retain:
-
-- The untouched source image.
-- The render from the matching fixed camera.
-- A 50% raw-frame overlay and a colored silhouette difference image.
-- A concise mismatch log.
-- Measurements for the identity-critical landmarks and regions selected for the project.
-
-Use `scripts/compare_fixed.py`, not the legacy `scripts/compare_turnaround.py`, for registered comparisons. `compare_fixed.py` rejects mismatched image dimensions and does not crop, resize, recenter, or independently normalize the subjects. If its mask is wrong, correct the segmentation or provide transparent renders; do not tune a threshold until the result appears favorable.
-
-Use per-view/per-region silhouette IoU and boundary distance as diagnostics. Use manually marked landmark residuals for identity-critical features. Keep coordinates in source-image pixels and normalize landmark errors by the reference subject height only. Edge/F1 or color metrics may help diagnose a specific issue, but none is a likeness score.
-
-There are no universal IoU, F1, or landmark thresholds in this skill. If numerical tolerances are useful, agree them for this source and resolution before the final review. Never declare a pass merely because a threshold was reached.
-
-### Human review
-
-Review separately:
-
-- Does each supplied view align in its fixed frame?
-- Does the face and hairstyle read as the same character?
-- Does the model retain the intended illustration style?
-- Do unsupported views have plausible volume without contradicting the canon?
-- Are known deviations and uncertain details acceptable?
-
-Use side-by-side or blinded A/B renders when comparing candidates. Ask the user to select the closer result and name the most important remaining mismatch. A view with no authoritative reference can be judged for coherence, not source fidelity.
-
-The likeness gate passes only when the user says the result is sufficiently close for the stated goal. Record any accepted deviations. Otherwise, report "not accepted" and continue or present the remaining decision; do not call a technically complete asset a likeness pass.
-
-## Phase 8: Export and Technical Verification
-
-Do this only after the user approves the visual direction and requests production output.
-
-- Save an immutable `.blend` checkpoint before export.
-- Reopen the saved `.blend` in a fresh background Blender process and render a smoke-test frame.
-- Export only the requested formats. Re-import `.glb` into a clean scene or target runtime and check orientation, scale, materials, texture packing, normals, meshes, skeleton, and morph targets as applicable.
-- Test representative animation/expression states if included.
-- Report actual object/component counts, polygon counts, texture sizes, and known limitations. Do not estimate them.
-- Keep final outputs separate from iteration evidence; do not overwrite source references or prior reviewed checkpoints.
+---
 
 ## Suggested Project Layout
 
-Adapt this layout to the existing project; do not move user files just to match it.
-
 ```text
-project/
-  refs/                 # canonical sources and clearly labeled derived copies
-  refs/components/      # per-component crops and approved component concept sheets
-  assets/               # only approved/reused project assets or links
-  scripts/               # reproducible build, render, and QA scripts
-  stages/                # immutable, named checkpoints
-  renders/blockout/      # low-cost comparison rounds
-  renders/final/         # only user-approved presentation renders
-  qa/                    # manifests, camera registration, masks, overlays, reports
-  character_master.blend
-  character_master.glb   # only when requested
+workspace/<CHAR_ID>/
+  reference/                  # immutable canonical turnaround & notes
+  refs/components/            # derived crops & approved colored white-bg component 3-views
+  r1_head/                    # input/ (bald_sheet + 4 slices), scripts/, qa/, review/, head.blend, head.glb
+  r3_hair/                    # scripts/, qa/, review/, hair.blend, hair.glb (or hair.vrm)
+  r2_body/                    # scripts/, qa/, review/, body.blend, body.vrm
+  r4_outfit/                  # scripts/, qa/, review/, character.blend, character.vrm, character.glb
+  qa/                         # camera_registration.json, reference_manifest.md, asset_manifest.md
 ```
 
 ## Bundled Scripts
 
-### `scripts/slice_turnaround.py`
-
-Use only for simple, evenly spaced, light-background sheets with an explicitly known view order. It creates derived image slices; visually inspect every result and retain the source sheet unchanged.
-
-### `scripts/compare_fixed.py`
-
-Requires Python, NumPy, and Pillow. OpenCV is optional for boundary-distance metrics and improved background segmentation. References and renders must have the same dimensions and camera registration.
-
-```bash
-python scripts/compare_fixed.py \
-  --reference-dir <project>/refs \
-  --render-dir <project>/renders/blockout/iter_01 \
-  --output-dir <project>/qa/iter_01 \
-  --landmarks <project>/qa/landmarks.json \
-  --regions <project>/qa/regions.json
-```
-
-Landmarks are manually annotated in original image pixels:
-
-```json
-{
-  "front": {
-    "reference": {"eye_left": [310, 214], "nose_tip": [350, 244]},
-    "render": {"eye_left": [306, 218], "nose_tip": [349, 247]}
-  }
-}
-```
-
-Named regions are fixed source-image rectangles and are applied to both images without independent registration:
-
-```json
-{
-  "front": {
-    "head": [220, 80, 480, 390],
-    "face": [270, 150, 430, 330]
-  }
-}
-```
-
-### Legacy `scripts/compare_turnaround.py`
-
-This helper independently crops, scales, and centers subjects. It may be retained for rough shape inspection, but its registered overlays and scores must not be used to judge raw camera alignment or likeness.
+- `scripts/slice_turnaround.py`: Slices clean, evenly spaced, light-background sheets with a known view order (visually verify every crop).
+- `scripts/compare_fixed.py`: Fixed pixel-frame comparison (requires Python, NumPy, Pillow; optional OpenCV). Rejects mismatched dimensions without independent cropping/recentering.
+- `scripts/compare_turnaround.py`: Legacy subject-normalizing helper retained for rough inspection only; do not use for fixed-camera alignment or likeness judgment.
 
 ## First-Run Prompt Template
 
 ```text
-Use blender-3view-anime-modeling V5.2 for this project.
+Use blender-3view-anime-modeling V6.0 for this project.
 
 Project root: <absolute path>
+Character ID: <CHAR_ID>
 Canonical sources: <absolute paths>
-Target use: <still / orbit / game runtime / animation / VRM / other>
-Highest priorities: <source-view fit / likeness / 360 coherence / style / editability>
-Requested outputs: <files and formats>
-Allowed free asset search/import: yes for compatible CC0; CC-BY only with credit
-Allowed cloud generation or paid/restricted downloads: <no unless explicitly approved>
-Known asset libraries: <paths, if any>
+Delivery profile: <Web/Game .glb | Blender Render | Animatable VRM 1.0 / PMX / Unity>
+Relay order: R1 -> R3 -> R2 -> R4
+Reference / Clean Core assets (if any): <paths>
+Allowed 3D generation: <local Hunyuan3D-2 / Tripo P2 / none; prefer textured mesh for complex components>
 
-First inspect the source views, this skill package, the project, and relevant local
-Blender asset libraries. Produce reference_manifest.md and asset_manifest.md;
-identify uncertainty and conflicting evidence. Do not generate extra reference
-views unless I ask. Do not upload images or download assets without permission.
-
-Set up fixed QA cameras and create a low-cost clay blockout. Show the canonical
-views beside same-resolution, fixed-frame renders; list the three largest
-mismatches and any reusable assets used. Stop for my direction before detailed
-hair, facial polish, materials, rigging, physics, or final export.
-
-Never claim 1:1 or infer likeness from a metric threshold. Use the fixed-frame
-comparison process, correct the largest supported mismatch first, and keep
-unverified details explicitly uncertain. Technical export checks and likeness
-approval are separate gates.
+Start with Phase 0-1: inspect canonical views and any local Clean Core / reference models,
+prepare colored pure-white-background component 3-views under refs/components/, and stop at
+Gate 1 for approval before R1 bald head construction. Follow all 4 human review gates and run
+dual-process independent readback + offline review/index.html after each round.
 ```
