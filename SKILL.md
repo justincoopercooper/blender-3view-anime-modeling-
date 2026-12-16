@@ -3,7 +3,7 @@ name: blender-3view-anime-modeling
 description: Reconstruct stylized anime characters in Blender from supplied views using a 4-round relay (R1 bald head + 5-layer eyes & dual-mask QA, R3 smooth-crown volumetric hair + normal transfer, R2 seamless mid-neck weld & body, R4 layered outfits + mask-protected body), with Clean Core / reference-model study & reuse, colored pure-white-background component 3-views, textured/white-mesh multi-view 3D generation, dual-process readback QA, and 4 human review gates.
 ---
 
-# Blender Anime Character Reconstruction (V6.0)
+# Blender Anime Character Reconstruction (V6.1)
 
 ## Purpose and Limits
 
@@ -62,7 +62,7 @@ Record once (do not re-ask already supplied facts):
   - **Web / Game Runtime (`.glb`)**: Lightweight retopologized meshes, Three.js/WebGL-compatible Principled PBR or baked toon textures, verified Draco/WebP export, clean alpha masks.
   - **Blender Still / Turntable Render**: Blender-native anime toon/SDF shaders, custom face normals, and outline modifiers allowed without real-time export constraints.
   - **Animatable Character (`VRM 1.0` / `PMX` / `Unity`)**: Clean quad deformation loops, standard 53-bone humanoid rig (with 30 finger bones), full expression shape keys + 18 VRM 1.0 presets (`neutral` unbound), and `VRMC_springBone` + colliders.
-- Allowed local/cloud tools: local free engines (e.g., local Hunyuan3D-2/2.1, TRELLIS, TripoSG), cloud image/3D generation (e.g., Tripo Smart Mesh P2), and asset reuse scope.
+- Record permission for 2D reference generation separately from 3D generation. For 2D, prefer `$gpt-image-playground` with `$codex-image2` as fallback (Section 1.2). Record approved providers, source uploads, spending limits and any user-selected model. For 3D, record allowed local/cloud tools and asset reuse scope.
 
 ---
 
@@ -82,7 +82,22 @@ Decompose the character into 5 standard Blender Collections under one global sca
 
 ### 1.2 Component-Level 2D Prep (Colored on Pure White Background)
 
-Save component references under `refs/components/`:
+Use supplied views and lossless crops first. When views are missing, apply the following 2D workflow to full-character turnarounds, the bald head, hair (including crown), eyes, expressions, hands, garments, shoes and accessories. Generate only the missing sheets. Keep detailed parts on separate sheets at a consistent scale.
+
+#### Reference image generation
+
+1. **Primary: `$gpt-image-playground`.** Use the installed skill or its CLI with the desktop app running. Check `gpt-image-playground parameters --input-count 1 --json` with the actual reference count. A local app can send images to an external provider. Apply Rule 7 before submitting. If uploads are not authorized, work from local crops and flag missing views at Gate 1.
+2. **Use image-to-image.** Supply the canonical artwork via `--image` and add approved detail crops as needed. Specify view order, aligned landmarks, orthographic framing, original colors and a white background. Prefer 2K when supported. For a wide sheet on a compatible profile, run this in the background:
+
+   ```text
+   gpt-image-playground generate "<sheet prompt>" --image "<canonical path>" --aspect-ratio 16:9 --resolution 2K --output "<project>/refs/components" --json
+   ```
+
+   For pixel-based profiles use a supported `--size` instead of both ratio and resolution flags. Explicit generation parameters persist in the app. Preserve the user's settings. Record task IDs and check `gpt-image-playground history <task-id> --json` after interruption before resubmitting or switching providers.
+3. **Fallback: `$codex-image2`.** If Playground is unavailable or lacks reference editing, use `edit` with the same prompt and `--image` inputs only when this provider is authorized. Pass the user's chosen `--model` explicitly, asking if unspecified. Report authentication, quota or moderation errors and stop. Never duplicate a pending or completed task.
+4. **Review project copies.** Use the returned `copied` paths, leaving Playground history files untouched. Store full turnarounds in `refs/`, component sheets in `refs/components/` and the R1 sheet at `r1_head/input/bald_sheet.png` (convert to PNG if needed). Record source, tool, model, prompt, actual dimensions and output path in `reference_manifest.md`. Compare every `generated hypothesis` with the canonical art and pause for Gate 1 before modeling. Recheck later replacements before use.
+
+#### Sheet requirements
 
 - **Derived component crops (`derived`)**: Losslessly crop high-resolution, clean-boundary views of individual components (`head`, `collar_tie`, `skirt`, `shoes`, `prop`) from the canonical sheet without altering the original.
 - **Optional component-level 3-view / 4-view image generation (`generated hypothesis`, requires explicit approval if external)**:
@@ -229,7 +244,7 @@ workspace/<CHAR_ID>/
 ## First-Run Prompt Template
 
 ```text
-Use blender-3view-anime-modeling V6.0 for this project.
+Use blender-3view-anime-modeling V6.1 for this project.
 
 Project root: <absolute path>
 Character ID: <CHAR_ID>
@@ -237,6 +252,8 @@ Canonical sources: <absolute paths>
 Delivery profile: <Web/Game .glb | Blender Render | Animatable VRM 1.0 / PMX / Unity>
 Relay order: R1 -> R3 -> R2 -> R4
 Reference / Clean Core assets (if any): <paths>
+2D references: prefer gpt-image-playground with source images at 2K, then codex-image2 if unavailable.
+Approved 2D uploads/providers and fallback model: <none unless explicitly approved>
 Allowed 3D generation: <local Hunyuan3D-2 / Tripo P2 / none; prefer textured mesh for complex components>
 
 Start with Phase 0-1: inspect canonical views and any local Clean Core / reference models,

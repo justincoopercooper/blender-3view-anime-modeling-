@@ -1,12 +1,14 @@
-# blender-3view-anime-modeling (V6.0)
+# blender-3view-anime-modeling (V6.1)
 
-A production-oriented **V6.0 anime 3D character reconstruction skill** for Blender. It combines a structured **4-round relay (`R1 -> R3 -> R2 -> R4`)**, Clean Core / reference-model study & topology reuse, colored pure-white-background component 3-view prep, textured/white-mesh multi-view 3D generation with mandatory retopology, dual-process empty-scene readback QA, offline Chinese review books, and 4 explicit human review gates.
+A production-oriented **V6.1 anime 3D character reconstruction skill** for Blender. It combines a structured **4-round relay (`R1 -> R3 -> R2 -> R4`)**, Clean Core / reference-model study & topology reuse, colored pure-white-background component 3-view prep, textured/white-mesh multi-view 3D generation with mandatory retopology, dual-process empty-scene readback QA, offline Chinese review books, and 4 explicit human review gates.
+
+For missing 2D views, open **GPT Image Playground**. The skill prefers `gpt-image-playground` with the original art as input and 2K output where supported. If unavailable, the fallback is `codex-image2` with a user-selected model. External uploads need explicit approval for the provider. Review generated views against the originals at Gate 1. See [the reference workflow](SKILL.md#reference-image-generation).
 
 ## Package Contents
 
 ```text
 blender-3view-anime-modeling/
-├── SKILL.md                         # V6.0 4-round relay workflow & acceptance contract
+├── SKILL.md                         # V6.1 4-round relay workflow & acceptance contract
 ├── SKILL_V4_5.archive.md            # Archived V4.5 skill
 ├── README.md                        # Overview and quick start
 ├── README_V4_5.archive.md           # Archived V4.5 README
@@ -20,7 +22,7 @@ blender-3view-anime-modeling/
 
 > **Note on Binary Assets:** This public skill package ships workflow specifications and QA scripts only—no restricted third-party `.blend`, `.vrm`, or `.pmx` binaries are included. Keep local Clean Core or reference models strictly in your private local studio directory.
 
-## Key V6.0 Capabilities
+## Key V6.1 Capabilities
 
 1. **Phase 0 Delivery Profiles**: Automatically adapts topology, shaders, and rig/physics requirements for **Web/Game `.glb`**, **Blender Still/Turntable Render**, or **Animatable `VRM 1.0 / PMX / Unity`**.
 2. **Component 3-Views & Reference Study/Reuse (Gate 1)**: Preserves immutable canonical art, prepares derived crops or isolated **pure-white-background full-color** component 3-views (`refs/components/`), and studies/reuses clean base topology/rigs/shaders from local Clean Core or user-supplied reference models while rebuilding character-defining hair, face, and outfits.
