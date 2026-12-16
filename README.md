@@ -1,38 +1,51 @@
 # blender-3view-anime-modeling
 
-A reference-driven **V4.5 Agent Skill** (compatible with **Codex**, **Claude Code**, and **Antigravity**) for modeling stylized anime characters in Blender 5.x, with an explicit multi-view 1:1 head acceptance gate and compare-correct-render loop against supplied artwork.
+A source-aware **V5.2 reconstruction skill** for building editable stylized anime characters in Blender from supplied artwork. It combines component-level 3-view prep/image generation, reference-model structural study & topology/rig reuse, per-part modeling or multi-view image-to-3D assembly, mandatory retopology & anime face normal smoothing, fixed-frame visual fit, and 4 explicit human review gates.
 
-The skill covers approved reference preparation, modular Blender construction, layered anime materials, shape keys, and rigging. Each modeling round uses fixed orthographic turnaround cameras and the comparison helper to create registered overlays, magnified head reviews, silhouette metrics, and optional landmark residuals. Metrics diagnose differences; visual review against the authoritative art remains the acceptance gate.
-
-## Clean Repository Layout
+## Package Contents
 
 ```text
 blender-3view-anime-modeling/
-├── SKILL.md                      # V4.5 modeling and 1:1 head acceptance workflow
-├── README.md                     # Overview & installation
-└── scripts/
-    ├── slice_turnaround.py       # Pixel-aligned front/side/back turnaround slicer
-    └── compare_turnaround.py     # Registered renders, Head 18% IoU, Lineart F1, 50% ghost overlays
+├── SKILL.md                         # V5.2 workflow and acceptance contract
+├── SKILL_V4_5.archive.md            # Preserved previous skill
+├── README.md                        # Overview and quick start
+├── scripts/
+│   ├── slice_turnaround.py          # Slicer for clean, evenly spaced sheets
+│   ├── compare_fixed.py             # Fixed pixel-frame QA comparison
+│   └── compare_turnaround.py        # Legacy subject-normalizing comparison
+└── tests/
+    └── test_compare_fixed.py        # Tests for fixed-frame metric behavior
 ```
 
-## Installation
+This package does not ship a model or a material library. V5 requires the agent to inventory assets that actually exist in the project and configured Blender libraries before making replacements. When Blender MCP asset tools are enabled, it checks their status, searches and previews matching assets, verifies license/provenance, imports only a suitable result, and validates scale and material assignment.
 
-- **Codex**: copy to `~/.codex/skills/blender-3view-anime-modeling` (and `~/.agents/skills/blender-3view-anime-modeling`)
-- **Claude Code**: copy to `~/.claude/skills/blender-3view-anime-modeling`
-- **Antigravity**: discovered via `~/.agents/skills/blender-3view-anime-modeling` (or `~/.gemini/config/skills/blender-3view-anime-modeling`)
+## Workflow
 
-## Quick Start
+1. **Phase 0 (Delivery Profile)**: Auto-adapt topology, shading, and rig standards for web/game `.glb`, Blender still/turntable render, or animatable `VRM`/`PMX`/`Unity`.
+2. **Phase 1 (Component 3-View & Reference Study/Reuse)**: Preserve canonical views, prepare component crops or isolated white-background component 3-views (`refs/components/`), and study/reuse user-supplied reference models' clean topology/rig/shaders while rebuilding character-defining hair/face/outfits (**Gate 1**).
+3. **Phase 2 (Fixed Camera Registration)**: Lock image coordinates, scale, and orthographic QA cameras.
+4. **Phase 3–4 (Hybrid Base + Component Blockout & Retopology)**: Start heads/bodies from clean anime topology (never blind Python face sculpting); feed component 3-views to multi-view image-to-3D when needed, apply mandatory retopology/cleanup, and assemble into 5 standard collections (`01_Head_Face` .. `05_Props`) (**Gate 2**).
+5. **Phase 5 (Anime Shading & Normal Smoothing)**: Apply source-led colors, clean smoothed/transferred anime face normals, and target-compatible materials (**Gate 3**).
+6. **Phase 6–8 (Production Features & Export QA)**: Add requested expressions/rig/physics, verify reopened `.blend` and exports (**Gate 4**).
 
-1. **(Stage -1)** Expand and visually approve any missing views, detail callouts, or the 3×3 expression sheet using the Stage -1 prompts inside `SKILL.md`.
-2. **(Stage 0)** Slice the approved turnaround into pixel-aligned orthos:
-   ```bash
-   python scripts/slice_turnaround.py turnaround_4view.png ./my_char/refs --order back,front,side
-   ```
-3. Render `01_front.png`, `02_side.png`, and `03_back.png` from fixed orthographic cameras on every iteration, then compare against the source views:
-   ```bash
-   python scripts/compare_turnaround.py --reference-dir ./my_char/refs --render-dir ./my_char/renders/iter_01 --output-dir ./my_char/qa/iter_01
-   ```
-   Review the three overlays and discrepancy list, correct the highest-impact mismatch, and repeat. There is no fixed iteration count; do not report likeness acceptance while identity-critical differences remain.
-4. **(Stage 1–4)** Use the Master Launch Prompt from the bottom of `SKILL.md` in a clean agent session with Blender 5.x to build and export the editable `.blend` and `.glb`.
+There is no automatic likeness pass. Numeric metrics diagnose discrepancies; user approval determines whether likeness is acceptable.
 
-`compare_turnaround.py` requires Python, NumPy, Pillow, and OpenCV for border-connected background segmentation. Without OpenCV it falls back to a simpler threshold mask and warns that enclosed white details may be omitted.
+## QA Comparison
+
+Use `compare_fixed.py` for same-resolution source/render pairs. It rejects dimension mismatches and does not independently crop, resize, or center the subjects.
+
+```bash
+python scripts/compare_fixed.py \
+  --reference-dir ./my_character/refs \
+  --render-dir ./my_character/renders/blockout/iter_01 \
+  --output-dir ./my_character/qa/iter_01 \
+  --landmarks ./my_character/qa/landmarks.json
+```
+
+`compare_turnaround.py` is retained for compatibility with the previous skill. It normalizes each subject to its own bounding box; do not use its overlays or scores to assess fixed-camera alignment or likeness.
+
+Run the focused QA helper tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
