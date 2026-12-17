@@ -4,9 +4,11 @@ Build anime characters in Blender through a four-round relay (`R1 -> R3 -> R2 ->
 
 For missing 2D views, open **GPT Image Playground**. The skill prefers `gpt-image-playground` with the original art as input and 2K output where supported. If unavailable, the fallback is `codex-image2` with a user-selected model. External uploads need explicit approval for the provider. Review generated views against the originals at Gate 1. See [the reference workflow](SKILL.md#reference-image-generation).
 
-## Local studio edition
+## Studio Installation
 
-The public repository includes the workflow and discovery tools. For a private installation, copy the authorized studio kit's `assets/`, `skills/` and `viewer/` beside `SKILL.md` and place its original README there as `STUDIO.md`. Keep these resources private. Alternatively keep the original studio separate in `anime-character-studio/` near your project or set `ANIME_CHARACTER_STUDIO` to its root. No per-character path configuration is required for a standard installation.
+Clone the whole repository into your client's skills directory as `blender-3view-anime-modeling`. All 39 studio files are included directly. The original studio README is [STUDIO.md](STUDIO.md). Discovery uses the bundled female and male templates by default. An existing `anime-character-studio/` near the project or an `ANIME_CHARACTER_STUDIO` override also works.
+
+Both VRMs specify local preview only and disable redistribution in their metadata. The repository grants no additional rights. Check the applicable permissions before use and keep the viewer on loopback.
 
 From the project, run `python <skill-dir>/scripts/discover_assets.py --character nova` with Python 3.11+. Optional arguments include `--actor female`, `--model relative/path.glb` and `--studio ../studio`. The report separates donor candidates, optional references, artwork, guides, viewer and proposed workspace. Check donor compatibility in Blender before reuse. Keep local report paths out of published files.
 
@@ -18,6 +20,10 @@ blender-3view-anime-modeling/
 ├── SKILL_V4_5.archive.md            # Archived V4.5 skill
 ├── README.md                        # Overview and quick start
 ├── README_V4_5.archive.md           # Archived V4.5 README
+├── STUDIO.md                        # Original studio guide
+├── skills/                          # Pipeline and four round guides
+├── viewer/                          # Offline viewer, sources and both VRM copies
+├── assets/clean_core/               # BLEND and VRM templates, anchors, expressions and checksums
 ├── scripts/
 │   ├── discover_assets.py           # Read-only local discovery and GLB classification
 │   ├── slice_turnaround.py          # Slicer for clean, evenly spaced sheets
@@ -27,8 +33,6 @@ blender-3view-anime-modeling/
     ├── test_discover_assets.py      # Donor discovery and Gate 1 regression tests
     └── test_compare_fixed.py        # Unit tests for fixed-frame metric behavior
 ```
-
-> **Note on Binary Assets:** This public skill package ships workflow specifications and QA scripts only—no restricted third-party `.blend`, `.vrm`, or `.pmx` binaries are included. Keep local Clean Core or reference models strictly in your private local studio directory.
 
 ## Key V6.2 Capabilities
 

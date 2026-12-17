@@ -1,13 +1,20 @@
 __pycache__/
 *.py[cod]
 
-# Local studio package and project outputs are private.
-/assets/clean_core/
-/viewer/
-/skills/anime-*/
-/STUDIO.md
+# Keep project outputs and additional viewer registrations local.
+/viewer/models/*
+/viewer/node_modules/
+*.key
 /workspace/
 *.blend*
 *.vrm
 *.pmx
 *.zip
+
+# The studio kit includes these two templates and their viewer copies.
+!/assets/clean_core/female/female.blend
+!/assets/clean_core/female/female.vrm
+!/assets/clean_core/male/male.blend
+!/assets/clean_core/male/male.vrm
+!/viewer/models/female.vrm
+!/viewer/models/male.vrm

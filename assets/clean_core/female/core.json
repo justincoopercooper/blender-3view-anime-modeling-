@@ -1,0 +1,650 @@
+{
+  "actor": "female",
+  "head_points_before": 4874,
+  "head_points": 2152,
+  "surface": {
+    "original_islands": 120,
+    "original_polygons": 4612,
+    "removed_polygons": {
+      "lash": 888,
+      "glint": 90,
+      "brow": 28,
+      "lid": 60,
+      "pupil": 16,
+      "nose": 4,
+      "iris": 320,
+      "tear": 288,
+      "rose": 589
+    },
+    "eye_bed_replaced": 176,
+    "retained_islands": 7,
+    "new_eye_vertices": 194
+  },
+  "neck": [
+    [
+      0.00977050419896841,
+      -0.02424289472401142,
+      1.4149833917617798
+    ],
+    [
+      0.014585724100470543,
+      -0.018698260188102722,
+      1.4177452325820923
+    ],
+    [
+      0.02064959704875946,
+      -0.01432966161519289,
+      1.4210036993026733
+    ],
+    [
+      0.027559004724025726,
+      -0.008765355683863163,
+      1.425559401512146
+    ],
+    [
+      0.02697984129190445,
+      0.0064476956613361835,
+      1.4294010400772095
+    ],
+    [
+      0.02538805641233921,
+      0.016354268416762352,
+      1.4317858219146729
+    ],
+    [
+      0.020345410332083702,
+      0.027248412370681763,
+      1.4343929290771484
+    ],
+    [
+      0.0,
+      0.035567622631788254,
+      1.4343208074569702
+    ],
+    [
+      -0.020345410332083702,
+      0.027248412370681763,
+      1.4343929290771484
+    ],
+    [
+      -0.02538805641233921,
+      0.016354268416762352,
+      1.4317858219146729
+    ],
+    [
+      -0.02697984129190445,
+      0.0064476956613361835,
+      1.4294010400772095
+    ],
+    [
+      -0.027559004724025726,
+      -0.008765355683863163,
+      1.425559401512146
+    ],
+    [
+      -0.02064959704875946,
+      -0.01432966161519289,
+      1.4210036993026733
+    ],
+    [
+      -0.014585724100470543,
+      -0.018698260188102722,
+      1.4177452325820923
+    ],
+    [
+      -0.00977050419896841,
+      -0.02424289472401142,
+      1.4149833917617798
+    ],
+    [
+      -0.00463468162342906,
+      -0.027042556554079056,
+      1.4133206605911255
+    ],
+    [
+      7.064884125580675e-15,
+      -0.027757253497838974,
+      1.4128574132919312
+    ],
+    [
+      0.00463468162342906,
+      -0.027042556554079056,
+      1.4133206605911255
+    ]
+  ],
+  "closed": {
+    "eyeBlinkLeft": [
+      "L"
+    ],
+    "eyeBlinkRight": [
+      "R"
+    ],
+    "JP_Wink": [
+      "L"
+    ],
+    "JP_Laugh": [
+      "L",
+      "R"
+    ],
+    "JP_Sobbing": [
+      "L",
+      "R"
+    ],
+    "JP_Rest": [
+      "L",
+      "R"
+    ],
+    "JP_PoutBlink": [
+      "L",
+      "R"
+    ],
+    "JP_BlinkSmile": [
+      "L",
+      "R"
+    ],
+    "JP_BlinkUp": [
+      "L",
+      "R"
+    ],
+    "JP_AngrySeal": [
+      "L",
+      "R"
+    ],
+    "eye_smile": [
+      "L",
+      "R"
+    ],
+    "eye_smile_L": [
+      "L"
+    ],
+    "eye_smile_R": [
+      "R"
+    ]
+  },
+  "arkit": [
+    "browInnerUp",
+    "browDownLeft",
+    "browDownRight",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "jawOpen",
+    "jawForward",
+    "jawLeft",
+    "jawRight",
+    "mouthClose",
+    "mouthFunnel",
+    "mouthPucker",
+    "mouthLeft",
+    "mouthRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthRollUpper",
+    "mouthRollLower",
+    "mouthShrugUpper",
+    "mouthShrugLower",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "tongueOut"
+  ],
+  "visemes": [
+    "vrc.v_PP",
+    "vrc.v_FF",
+    "vrc.v_TH",
+    "vrc.v_DD",
+    "vrc.v_kk",
+    "vrc.v_CH",
+    "vrc.v_SS",
+    "vrc.v_nn",
+    "vrc.v_RR",
+    "vrc.v_aa",
+    "vrc.v_E",
+    "vrc.v_ih",
+    "vrc.v_oh",
+    "vrc.v_ou"
+  ],
+  "corrections": [
+    "BlinkSmile",
+    "BlinkUp",
+    "AngrySeal",
+    "SmileAA",
+    "SmileOU",
+    "ShoutSeal"
+  ],
+  "author_before": 1235,
+  "targets_before": 1221,
+  "moving_before": 1221,
+  "peaks_mm": {
+    "browInnerUp": 5.22431,
+    "browDownLeft": 4.24233,
+    "browDownRight": 4.24234,
+    "browOuterUpLeft": 6.96466,
+    "browOuterUpRight": 6.96574,
+    "eyeBlinkLeft": 24.85614,
+    "eyeBlinkRight": 24.85614,
+    "eyeSquintLeft": 6.27279,
+    "eyeSquintRight": 6.27279,
+    "eyeWideLeft": 2.85709,
+    "eyeWideRight": 2.86067,
+    "eyeLookUpLeft": 5.01223,
+    "eyeLookUpRight": 5.01223,
+    "eyeLookDownLeft": 5.01223,
+    "eyeLookDownRight": 5.01223,
+    "eyeLookInLeft": 6.69402,
+    "eyeLookInRight": 6.69402,
+    "eyeLookOutLeft": 6.89492,
+    "eyeLookOutRight": 6.89492,
+    "cheekPuff": 7.87817,
+    "cheekSquintLeft": 6.32274,
+    "cheekSquintRight": 6.32274,
+    "noseSneerLeft": 2.53747,
+    "noseSneerRight": 2.53747,
+    "jawOpen": 21.05867,
+    "jawForward": 6.2,
+    "jawLeft": 4.96,
+    "jawRight": 4.96,
+    "mouthClose": 21.05867,
+    "mouthFunnel": 16.87096,
+    "mouthPucker": 2.70782,
+    "mouthLeft": 9.1771,
+    "mouthRight": 9.1771,
+    "mouthSmileLeft": 2.5665,
+    "mouthSmileRight": 2.5665,
+    "mouthFrownLeft": 5.133,
+    "mouthFrownRight": 5.133,
+    "mouthDimpleLeft": 6.06614,
+    "mouthDimpleRight": 6.06614,
+    "mouthStretchLeft": 6.17675,
+    "mouthStretchRight": 6.17675,
+    "mouthRollUpper": 0.49564,
+    "mouthRollLower": 0.742,
+    "mouthShrugUpper": 1.24013,
+    "mouthShrugLower": 4.31561,
+    "mouthUpperUpLeft": 6.1214,
+    "mouthUpperUpRight": 6.1214,
+    "mouthLowerDownLeft": 3.68536,
+    "mouthLowerDownRight": 3.68536,
+    "mouthPressLeft": 2.64068,
+    "mouthPressRight": 2.64068,
+    "tongueOut": 30.39536,
+    "vrc.v_PP": 2.00654,
+    "vrc.v_FF": 9.4209,
+    "vrc.v_TH": 12.18211,
+    "vrc.v_DD": 7.01912,
+    "vrc.v_kk": 9.0177,
+    "vrc.v_CH": 7.54469,
+    "vrc.v_SS": 7.36978,
+    "vrc.v_nn": 4.09672,
+    "vrc.v_RR": 6.69949,
+    "vrc.v_aa": 12.73514,
+    "vrc.v_E": 10.64545,
+    "vrc.v_ih": 6.41641,
+    "vrc.v_oh": 16.87096,
+    "vrc.v_ou": 16.87096,
+    "JP_Warm": 3.30225,
+    "JP_Wink": 19.72363,
+    "JP_Laugh": 19.72351,
+    "JP_Wary": 4.56116,
+    "JP_Smirk": 12.43683,
+    "JP_Glare": 9.52224,
+    "JP_Roar": 19.38908,
+    "JP_Break": 22.57689,
+    "JP_Shock": 8.73213,
+    "JP_Hurt": 5.133,
+    "JP_Sobbing": 24.85578,
+    "JP_Sulky": 5.01721,
+    "JP_Rest": 24.85614,
+    "JP_Soft": 3.72391,
+    "JP_Disgust": 5.20071,
+    "JP_BlinkHalf": 11.7656,
+    "JP_Open": 15.14042,
+    "JP_OpenPlus": 16.96785,
+    "JP_OpenMax": 22.57689,
+    "JP_Hold": 4.44151,
+    "JP_Catch": 3.12848,
+    "JP_SayOu": 14.50905,
+    "JP_SayM": 4.2797,
+    "JP_SayEh": 9.36799,
+    "JP_SayIh": 5.1973,
+    "JP_Hesitate_L": 2.02091,
+    "JP_LidDrag_L": 5.79076,
+    "JP_Smother_L": 2.12519,
+    "JP_Pity_L": 2.47979,
+    "JP_Challenge_L": 7.63746,
+    "JP_CheekLift_L": 2.17767,
+    "JP_Uneasy_L": 3.19119,
+    "JP_SideSmile_L": 4.32775,
+    "JP_Tense_L": 4.45124,
+    "JP_Start_L": 4.54878,
+    "JP_Suspicion_L": 3.79295,
+    "JP_Flinch_L": 14.73187,
+    "JP_Stifle_L": 3.18311,
+    "JP_BrowInnerUp_L": 5.71112,
+    "JP_BrowInnerDown_L": 3.43768,
+    "JP_BrowMiddleUp_L": 5.38597,
+    "JP_BrowMiddleDown_L": 3.25418,
+    "JP_BrowOuterUp_L": 5.58149,
+    "JP_BrowOuterDown_L": 3.3673,
+    "JP_Hesitate_R": 2.02073,
+    "JP_LidDrag_R": 5.79064,
+    "JP_Smother_R": 2.12519,
+    "JP_Pity_R": 2.47883,
+    "JP_Challenge_R": 7.63746,
+    "JP_CheekLift_R": 2.17767,
+    "JP_Uneasy_R": 3.19119,
+    "JP_SideSmile_R": 4.32775,
+    "JP_Tense_R": 4.45334,
+    "JP_Start_R": 4.54868,
+    "JP_Suspicion_R": 3.79286,
+    "JP_Flinch_R": 14.73187,
+    "JP_Stifle_R": 3.18311,
+    "JP_BrowInnerUp_R": 5.71142,
+    "JP_BrowInnerDown_R": 3.436,
+    "JP_BrowMiddleUp_R": 5.38697,
+    "JP_BrowMiddleDown_R": 3.25454,
+    "JP_BrowOuterUp_R": 5.58121,
+    "JP_BrowOuterDown_R": 3.36718,
+    "JP_PoutBlink": 24.85614,
+    "JP_QuietTremor": 2.35843,
+    "JP_Swallow": 0.94663,
+    "JP_Drowsy": 13.81863,
+    "JP_Disbelief": 11.97838,
+    "JP_Chuckle": 15.79279,
+    "JP_BlinkSmile": 24.85614,
+    "JP_BlinkUp": 24.85614,
+    "JP_AngrySeal": 24.85614,
+    "JP_SmileAA": 14.89805,
+    "JP_SmileOU": 17.6893,
+    "JP_ShoutSeal": 3.36285,
+    "eye_smile": 19.72363,
+    "eye_smile_L": 19.72363,
+    "eye_smile_R": 19.72363,
+    "eye_nagomi": 16.96478,
+    "eye_nagomi_L": 16.96466,
+    "eye_nagomi_R": 16.96478,
+    "eye_happy": 8.54872,
+    "eye_happy_L": 8.54872,
+    "eye_happy_R": 8.54872,
+    "eye_angry": 8.52153,
+    "eye_angry_L": 8.52153,
+    "eye_angry_R": 8.51949,
+    "eye_sad": 5.31292,
+    "eye_sad_L": 5.31292,
+    "eye_sad_R": 5.31292,
+    "eye_surprise": 2.86067,
+    "eye_jitome": 1.21987,
+    "eye_jitome_L": 1.21987,
+    "eye_jitome_R": 1.21963,
+    "eyebrow_happy": 4.35222,
+    "eyebrow_happy_L": 4.35222,
+    "eyebrow_happy_R": 4.35222,
+    "eyebrow_sad": 3.41005,
+    "eyebrow_sad_L": 3.41005,
+    "eyebrow_sad_R": 3.40968,
+    "eyebrow_angry": 5.89983,
+    "eyebrow_angry_L": 5.89983,
+    "eyebrow_angry_R": 5.89857,
+    "eyebrow_trouble": 5.18192,
+    "eyebrow_trouble_L": 5.18124,
+    "eyebrow_trouble_R": 5.18192,
+    "eyebrow_up": 7.02395,
+    "eyebrow_up_L": 7.02378,
+    "eyebrow_up_R": 7.02395,
+    "eyebrow_down": 4.24234,
+    "mouth_n": 2.69692,
+    "mouth_smile": 2.5665,
+    "mouth_smile_L": 2.5665,
+    "mouth_smile_R": 2.5665,
+    "mouth_smile_open": 11.1675,
+    "mouth_angry2": 7.21452,
+    "mouth_puku": 2.52747,
+    "mouth_puku_L": 2.52747,
+    "mouth_puku_R": 2.52747,
+    "tongue_up": 10.09691,
+    "tongue_down": 5.38492,
+    "tongue_roll_up": 18.04251,
+    "tongue_roll_down": 18.04263,
+    "tongue_forward": 7.23605,
+    "tongue_back": 9.42368
+  },
+  "duplicates": {
+    "eye_surprise_L": [
+      "eyeWideLeft",
+      1.0
+    ],
+    "eye_surprise_R": [
+      "eyeWideRight",
+      1.0
+    ],
+    "eyebrow_down_L": [
+      "browDownLeft",
+      1.0
+    ],
+    "eyebrow_down_R": [
+      "browDownRight",
+      1.0
+    ],
+    "mouth_scream": [
+      "JP_Open",
+      1.0
+    ]
+  },
+  "body": {
+    "after": {
+      "poses": {
+        "T": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.0,
+          "motion_mm_L": 0.0,
+          "motion_mm_R": 0.0
+        },
+        "relax": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.2263,
+          "joint_crossings": 0,
+          "pelvis_p01_p99": [
+            1.0,
+            1.0
+          ],
+          "knee_p01_p99": [
+            1.0,
+            1.0
+          ],
+          "shoulder_elbow_p01_p99": [
+            0.5231,
+            1.3541
+          ],
+          "motion_mm_L": 845.459,
+          "motion_mm_R": 845.459
+        },
+        "turn": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.2423,
+          "motion_mm_L": 845.459,
+          "motion_mm_R": 845.459
+        },
+        "wave": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.1949,
+          "joint_crossings": 0,
+          "pelvis_p01_p99": [
+            1.0,
+            1.0
+          ],
+          "knee_p01_p99": [
+            1.0,
+            1.0
+          ],
+          "shoulder_elbow_p01_p99": [
+            0.5271,
+            1.333
+          ],
+          "motion_mm_L": 521.854,
+          "motion_mm_R": 845.459
+        },
+        "step": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.3097,
+          "joint_crossings": 0,
+          "pelvis_p01_p99": [
+            0.7306,
+            1.3659
+          ],
+          "knee_p01_p99": [
+            0.8856,
+            1.1204
+          ],
+          "shoulder_elbow_p01_p99": [
+            0.486,
+            1.4237
+          ],
+          "joint_centers": {
+            "L": {
+              "knee_deg": 19.892,
+              "forward_mm": [
+                33.59,
+                193.53,
+                231.83
+              ],
+              "height_mm": [
+                856.75,
+                510.81,
+                66.05
+              ]
+            },
+            "R": {
+              "knee_deg": 21.892,
+              "forward_mm": [
+                33.59,
+                -72.66,
+                -347.97
+              ],
+              "height_mm": [
+                856.75,
+                490.74,
+                139.35
+              ]
+            }
+          },
+          "floor_mm": [
+            -2e-05,
+            0.01291
+          ],
+          "motion_mm_L": 908.198,
+          "motion_mm_R": 937.613
+        },
+        "sit": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.4228,
+          "joint_crossings": 0,
+          "pelvis_p01_p99": [
+            0.5759,
+            1.6293
+          ],
+          "knee_p01_p99": [
+            0.349,
+            1.4569
+          ],
+          "shoulder_elbow_p01_p99": [
+            0.4893,
+            1.3814
+          ],
+          "joint_centers": {
+            "L": {
+              "knee_deg": 96.892,
+              "forward_mm": [
+                33.59,
+                414.63,
+                351.9
+              ],
+              "height_mm": [
+                515.92,
+                508.03,
+                66.05
+              ]
+            },
+            "R": {
+              "knee_deg": 96.892,
+              "forward_mm": [
+                33.59,
+                414.63,
+                351.9
+              ],
+              "height_mm": [
+                515.92,
+                508.03,
+                66.05
+              ]
+            }
+          },
+          "floor_mm": [
+            0.0,
+            1e-05
+          ],
+          "motion_mm_L": 1012.668,
+          "motion_mm_R": 1012.668
+        },
+        "fist": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.1184,
+          "motion_mm_L": 120.486,
+          "motion_mm_R": 120.486
+        },
+        "point": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.1254,
+          "motion_mm_L": 120.486,
+          "motion_mm_R": 120.486
+        },
+        "pinch": {
+          "seam_mm": 0.0,
+          "p99_length_ratio": 1.0743,
+          "motion_mm_L": 99.399,
+          "motion_mm_R": 99.398
+        }
+      },
+      "body_vertices": 8493,
+      "foot_z": 4.0906542042584704e-10,
+      "max_influences": 4,
+      "max_weight_error": 1.1920928955078125e-07
+    }
+  },
+  "gold": {
+    "blend": {
+      "bytes": 5631406,
+      "sha256": "6f6554e5a099af2ddbd7e31e09bdfea6046f0756c91faa12293a78d7f383f5cb"
+    },
+    "vrm": {
+      "bytes": 36454124,
+      "sha256": "437ff2d3db0a79a78c9fbee98444a98f31a4bbff5451b0ea83f90b1d813cbab0"
+    }
+  }
+}

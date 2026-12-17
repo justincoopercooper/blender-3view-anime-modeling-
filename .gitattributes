@@ -1,0 +1,7 @@
+# Keep the original studio package byte-identical on all platforms.
+/assets/** -text
+/skills/** -text
+/viewer/** -text
+/STUDIO.md -text
+*.blend binary
+*.vrm binary
