@@ -1,6 +1,6 @@
-# blender-3view-anime-modeling (V6.2)
+# blender-3view-anime-modeling (V6.3)
 
-Build anime characters in Blender through a four-round relay (`R1 -> R3 -> R2 -> R4`). Start from the artwork and a character name. Gate 1 presents component images and a reuse plan even when an optional reference GLB lacks rigging and expressions.
+Build anime characters in Blender through a four-round relay (`R1 -> R3 -> R2 -> R4`). When continuing a user-supplied model, preserve it as the primary appearance source, choose the animation deformation foundation separately, and deliver an editable visual checkpoint before broad audits. Animation remains a delivery requirement: prove representative motion early, then complete the rig, expressions, secondary motion and export checks in their owning stages.
 
 For missing 2D views, open **GPT Image Playground**. The skill prefers `gpt-image-playground` with the original art as input and 2K output where supported. If unavailable, the fallback is `codex-image2` with a user-selected model. External uploads need explicit approval for the provider. Review generated views against the originals at Gate 1. See [the reference workflow](SKILL.md#reference-image-generation).
 
@@ -10,13 +10,13 @@ Clone the whole repository into your client's skills directory as `blender-3view
 
 Both VRMs specify local preview only and disable redistribution in their metadata. The repository grants no additional rights. Check the applicable permissions before use and keep the viewer on loopback.
 
-From the project, run `python <skill-dir>/scripts/discover_assets.py --character nova` with Python 3.11+. Optional arguments include `--actor female`, `--model relative/path.glb` and `--studio ../studio`. The report separates donor candidates, optional references, artwork, guides, viewer and proposed workspace. Check donor compatibility in Blender before reuse. Keep local report paths out of published files.
+From the project, run `python <skill-dir>/scripts/discover_assets.py --character nova` with Python 3.11+. Optional arguments include `--actor female`, `--starting-model relative/path.glb`, `--model relative/reference.glb` and `--studio ../studio`. A named starting model is reported as an appearance source even when no skin or morph data is detected; that is not a claim that it is animation-ready. Check donor compatibility in Blender before reuse. Keep local report paths out of published files.
 
 ## Package Contents
 
 ```text
 blender-3view-anime-modeling/
-├── SKILL.md                         # V6.2 4-round relay workflow & acceptance contract
+├── SKILL.md                         # V6.3 continuation route, relay workflow & staged acceptance
 ├── SKILL_V4_5.archive.md            # Archived V4.5 skill
 ├── README.md                        # Overview and quick start
 ├── README_V4_5.archive.md           # Archived V4.5 README
@@ -34,14 +34,15 @@ blender-3view-anime-modeling/
     └── test_compare_fixed.py        # Unit tests for fixed-frame metric behavior
 ```
 
-## Key V6.2 Capabilities
+## Key V6.3 Capabilities
 
-1. **Phase 0 Delivery Profiles**: Automatically adapts topology, shaders, and rig/physics requirements for **Web/Game `.glb`**, **Blender Still/Turntable Render**, or **Animatable `VRM 1.0 / PMX / Unity`**.
-2. **Component 3-Views & Reference Study/Reuse (Gate 1)**: Preserves immutable canonical art, prepares derived crops or isolated **pure-white-background full-color** component 3-views (`refs/components/`), and studies/reuses clean base topology/rigs/shaders from local Clean Core or user-supplied reference models while rebuilding character-defining hair, face, and outfits.
-3. **R1 Bald Head, 5-Layer Eyes & Dual-Mask QA**: Builds a clean quad bald head (via Tripo P2, local Hunyuan3D-2 + retopology, or Clean Core fit—never blind Python face sculpting), closable eyelids, 5-layer eyes + 5 independent eye controls, transferred expressions, and Mask A (eye opening) / Mask B (eyeliner & lashes) ~1 px red-cyan diff checks.
-4. **R3 Smooth-Crown Volumetric Hair**: Native Blender scalp cap, continuous dome crown, baked spherical-proxy **Normal Transfer** (eliminating crown seams), hidden roots, secondary hair bones, and BVH zero-intersection checks.
-5. **R2 Seamless Mid-Neck Weld & Body (Gate 2)**: Proportion/neck-length/barefoot calibration, all-quad shared-vertex mid-neck weld, 5-direction raking-light clay inspection, 53-bone humanoid + 30 fingers + 18 VRM presets + SpringBone colliders.
-6. **R4 Layered Outfits, Plan A Body Masking & Shading (Gates 3–4)**: Inner-to-outer garments (native Blender or textured component multi-view 3D -> retopology + texture baking), zero-face-deletion `Mask.*` body protection, removable `Outer.*` layers, 0 UV overlap, clean anime face normals, unified `Z=0` shoe grounding, multi-pose BVH checks, dual-process readback, and offline `review/index.html`.
+1. **Phase 0 Delivery Profiles**: Adapts topology, shaders, rig and physics requirements for **Web/Game `.glb`**, **Blender Still/Turntable Render**, or **Animatable `VRM 1.0 / PMX / Unity`**.
+2. **Progress-First Supplied-Model Route**: Delivers an editable visible improvement early, preserves useful starting geometry, and selects a separate deformation foundation when the input lacks compatible rigging.
+3. **Component 3-Views & Reference Study/Reuse (Gate 1)**: Preserves immutable canonical art, prepares only needed derived crops or approved **pure-white-background full-color** component 3-views (`refs/components/`), and adapts Clean Core or supplied geometry without treating a static starting model as disposable.
+4. **R1 Head, 5-Layer Eyes & Expression Transfer**: Reuses a suitable supplied head or fits a clean quad base, builds closable eyelids and 5-layer eyes, proves pilot expressions, then completes the expression inventory after topology is stable.
+5. **R3 Smooth-Crown Volumetric Hair**: Reuses/reshapes supplied hair first, builds missing volumes, then adds secondary hair bones and representative movement/intersection checks.
+6. **R2 Seamless Mid-Neck Weld & Body (Gate 2)**: Proportion and neck calibration, shared-vertex weld, humanoid rig, finger motion, VRM presets and SpringBone in the body/assembly milestones.
+7. **R4 Layered Outfits, Body Protection & Shading (Gates 3–4)**: Layered garments, removable `Outer.*` pieces, UV/shading checks, multi-pose tests, final dual-process readback and offline `review/index.html`.
 
 ## QA Comparison & Tests
 

@@ -1,20 +1,32 @@
 ---
 name: blender-3view-anime-modeling
-description: Reconstruct anime characters from artwork or turnarounds in Blender. Discover local Clean Core templates, prepare component references with Playground, fit face, hair, body and clothing, then verify editable Blender and GLB or VRM outputs through four review gates.
+description: Use when reconstructing or modifying an anime character in Blender from turnarounds, especially when continuing a user-supplied static model toward an editable or animatable result.
 ---
 
-# Blender Anime Character Reconstruction (V6.2)
+# Blender Anime Character Reconstruction (V6.3)
 
 ## Start here on a new project or resume
 
 `SKILL_ROOT` is the directory of this file. It includes both Clean Core templates under `assets/clean_core/`, the round guides under `skills/`, the offline `viewer/` and `STUDIO.md`. These files are ready for discovery immediately after cloning. Keep character work outside the installation. Respect existing project paths, approved checkpoints and user choices.
 
-1. From the project directory run `python "<SKILL_ROOT>/scripts/discover_assets.py" --character <CHAR_ID>` (Python 3.11+). Add `--actor female` or `--actor male` when known and `--model <file>` for each supplied model. Relative paths work. Use the character name or source stem. Do not require the user to type machine paths. If discovery cannot run, inspect the same folders directly and continue.
+1. From the project directory run `python "<SKILL_ROOT>/scripts/discover_assets.py" --character <CHAR_ID>` (Python 3.11+). Add `--actor female` or `--actor male` when known, `--starting-model <file>` for the user-designated starting model, and `--model <file>` for additional visual references. Relative paths work. Use the character name or source stem. Do not require the user to type machine paths. If discovery cannot run, inspect the same folders directly and continue.
 2. Resolve the studio from a user override (`--studio` or `ANIME_CHARACTER_STUDIO`), this installation, project/ancestor `assets/clean_core/` or nearby `anime-character-studio/`, then local client and drive roots. Prefer the matching complete set. Keep donor files together. `workspace_suggestion` is only a default. Reuse existing character work first, otherwise use a separate studio workspace or the project. Inspect candidate artwork before using it. Explicit user inputs take priority.
 3. Read `STUDIO.md` and `skills/anime-character-pipeline/SKILL.md`, then load the relevant `skills/<round>/SKILL.md` when starting each round. Use `anime-head-r1`, `anime-hair-r3`, `anime-body-r2`, `anime-outfit-r4` in relay order. Resolve these from the reported pipeline folder if installed separately. For VRM playback use the discovered `viewer/README.md` on loopback. Keep original studio inputs read-only and use a working copy for viewer registration.
 4. The studio guides supply detailed construction and QA methods. Apply this entrypoint's four gates, permissions and selected tool route. Tripo-specific source files are only required for the Tripo route. Some kits omit `BUILD_CLEAN_CORE.md` and `THIRD_PARTY_LICENSES.md`. Record unknown rights, keep restricted assets private and resolve permissions before affected use or distribution. Missing guides do not prevent local reference prep.
 
 **Keep work moving.** Scope each dependency to the task that needs it. Missing VRM support affects VRM operations, missing viewer affects playback, and a missing donor affects transfer. Continue independent work, use approved alternatives, and list deferred checks once with their affected stage. Never mark untested work as passed or skip a user gate. On resume, revisit a completed check only when inputs or requirements changed.
+
+## Progress-First Route for User-Supplied Models
+
+This route takes priority over the blank-head relay when the user names a supplied model as the starting point. The canonical artwork decides the character's appearance; it does **not** imply that useful supplied geometry, hair, clothing, UVs, or textures should be discarded.
+
+1. Preserve the input read-only and make a working copy. Register fixed-camera front/side/back renders. In the first focused work block, save an editable scene and a new render showing one meaningful, reference-driven visual improvement. A baseline, asset audit, plan, or component sheet alone is not a progress checkpoint.
+2. Assign separate roles: the artwork is the appearance authority; the named model is the primary appearance/shape source; a rigged base may be the deformation foundation. Assess the supplied geometry by part and reuse or reshape it where useful. Replace only a mismatching or deformation-incompatible part, and record why. Missing bones or shape keys mean "not directly animation-ready", not "silhouette-only" and not "discard".
+3. Choose an animation foundation early, but do not make it a prerequisite to the first visible edit. If the supplied topology and segmentation support the target motion, preserve and rig it. If not, use an authorized rigged base (such as the bundled Clean Core) and adapt/retopologize the needed supplied surfaces onto it, or test a suitable cage/surface-deformation method. For a dense unsegmented GLB, do not sweep automatic-weight settings on the whole mesh. Make one transfer attempt and one targeted correction at most; if the actual candidate surface still fails, change the deformation strategy.
+4. Before detailing the whole character, prove the selected foundation on actual candidate surfaces with a small motion smoke test: representative head turn and arm/elbow or hip/knee motion, plus blink/jaw or smile for a face target. A posed donor by itself is not proof. This is an early feasibility check, not final animation acceptance. If blocked, keep the visible modeling work moving on independent parts and report the exact affected dependency.
+5. Work in short named iterations. Before each edit, state the target, expected visible change, and checkpoint path; after it, save the scene and render, then tell the user what changed and where to inspect it. Limit any diagnostic branch (automatic weights, color segmentation, loose-part inference, threshold sweeps) to two attempts before changing strategy.
+
+Animation remains part of the deliverable, not a later optional phase. Stage it: early representative motion proof; complete rig, facial controls, expressions, secondary motion and collisions in their owning rounds; then full target-format export and final playback/readback. Use a few diagnostic poses during iteration, not the entire preset/expression suite after every edit. A static appearance preview is never treated as the final animatable deliverable.
 
 ## Purpose and Limits
 
@@ -36,7 +48,7 @@ This skill does not promise "1:1" or a fidelity percentage. Sparse drawings do n
 5. **Never redistribute or push restricted third-party binary assets** (such as restricted Clean Core `.blend`/`.vrm` or non-redistributable `.pmx` files) to public Git repositories or LAN viewers.
 6. Use the user's named project directory (`workspace/<CHAR_ID>/`). Do not overwrite the last reviewed checkpoint or modify an unidentified live Blender scene; prefer isolated background Blender processes.
 7. Never upload source art to an external cloud service without explicit user approval. Prefer free local engines (e.g., local Hunyuan3D-2/2.1, TRELLIS, TripoSG) before paid cloud APIs unless the user approves cloud generation (e.g., Tripo Smart Mesh P2).
-8. Keep scripts repeatable, log tool versions/parameters/SHA-256 hashes, and verify every round with **dual-process independent empty-scene readback** (`.blend` in Process A, exported `.glb`/`.vrm` in Process B).
+8. Keep scripts repeatable and preserve enough input/output provenance to reproduce important steps. Use focused checks during iterations and round-level export smoke tests; reserve **dual-process independent empty-scene readback** (`.blend` in Process A, exported `.glb`/`.vrm` in Process B) for final handoff or a specific high-risk export change.
 
 When Blender MCP is available, call `get_addon_status` once before deciding which asset libraries or generators are usable, and call `get_scene_info` before touching a live scene.
 
@@ -49,18 +61,20 @@ Prefer the **R1 -> R3 -> R2 -> R4** relay so bare-face likeness and smooth hair-
 | **Phase 0: Brief & Delivery Profile** | Set target runtime profile (`Web/Game .glb`, `Blender Render`, or `Animatable VRM 1.0 / PMX / Unity`), source paths, and tool permissions | Project brief & delivery profile |
 | **Phase 1: Source, Component 3-Views & Reference Study** | Audit canonical views, prepare colored pure-white-background component crops/3-views (`refs/components/`), inspect local Clean Core or user-supplied reference models | `reference_manifest.md`, `asset_manifest.md`, **Gate 1** |
 | **Phase 2: Fixed Camera Registration** | Lock metric coordinates (`+Z` up, `-Y` forward, `+X` character left), global scale, and orthographic QA cameras | `qa/camera_registration.json` |
-| **Round R1: Bald Head & 5-Layer Eyes** | Bald 4-view sheet -> clean quad head shell (Tripo P2 / local Hunyuan3D + retopo / Clean Core fit) -> closable eyelids + 5-layer eyes + 5 eye controls + expression transfer + Mask A/B ~1px eye QA | `r1_head/head.blend`, `head.glb`, dual-mask diff |
-| **Round R3: Volumetric Hair & Normal Transfer** | Native Blender scalp cap + continuous dome crown + spherical-proxy Normal Transfer (baked custom split normals) + hidden roots + hair bone chains + BVH zero-intersection | `r3_hair/hair.blend`, `hair.glb` (or `hair.vrm`) |
+| **Round R1: Head & 5-Layer Eyes** | Fit/reuse the supplied head when useful, or build a clean quad shell; closable eyelids, 5-layer eyes and eye controls; prove a few pilot expressions, then complete expression transfer after topology is stable | `r1_head/head.blend`, `head.glb`, focused eye comparison |
+| **Round R3: Volumetric Hair & Normal Transfer** | Reuse/reshape supplied hair first; build missing volumes only; smooth crown, hidden roots, hair bone chains and representative motion/intersection checks | `r3_hair/hair.blend`, `hair.glb` (or `hair.vrm`) |
 | **Round R2: Seamless Mid-Neck Weld & Body** | Proportion/neck-length/barefoot calibration, all-quad shared-vertex mid-neck weld, 5-direction raking clay light check, 53 humanoid bones including 30 finger bones, 18 VRM presets and SpringBone | `r2_body/body.blend`, `body.vrm`, **Gate 2** |
 | **Round R4: Layered Outfits, Shoes & Shading** | Inner-to-outer layered garments (native Blender or textured component 3D -> retopo + bake), Plan A zero-delete `Mask.*` body protection, removable `Outer.*` layers, 0 UV overlap, PBR/anime shading, unified shoe grounding `Z=0`, multi-pose BVH zero-intersection | `r4_outfit/character.blend`, `character.vrm` / `.glb`, **Gate 3 & Gate 4** |
 
 ### Standard 4 Human-in-the-Loop Gates
-Pause for user visual sign-off at these four checkpoints (autonomous small-step fitting/retopology is allowed between gates):
+Pause for user visual sign-off at these four checkpoints (autonomous small-step fitting/retopology is allowed between gates). For a supplied-model continuation, produce the first visible editable checkpoint before using Gate 1 to ask for direction:
 
 1. **Gate 1 — Component 3-View & Reference Plan:** Approve component crops/generated colored single-part 3-views (`refs/components/`) and the Clean Core / reference-model study & reuse plan.
 2. **Gate 2 — Head + Hair + Full-Body Clay Assembly:** Judge bare face (plus R1 dual-mask eye diff), smooth hair crown, neck weld, and full-body silhouette in fixed-frame raking-light clay renders before final outfit shading.
 3. **Gate 3 — Color, Texture & Anime Shading Review:** Verify clean anime face normals, eye readability, garment PBR/toon material fidelity, and source color match.
 4. **Gate 4 — Final Export & Interactive Acceptance:** Confirm dual-process readback (`.blend` + `.vrm`/`.glb`), offline Chinese review book (`review/index.html`), and local 3D viewer playback.
+
+For a supplied-model continuation, produce the first visible editable checkpoint before using Gate 1 to ask for direction. If the user has already approved the source, local-only work, and reuse plan, record that approval and do not stop again for the same permission. Generated external references, unclear rights, paid services, destructive changes, or genuinely ambiguous delivery choices still require the relevant approval. Keep the four gates, but do not promote every diagnostic or intermediate experiment into a new gate.
 
 ---
 
@@ -116,16 +130,16 @@ Use supplied views and lossless crops first. When views are missing, apply the f
   - For **R1 Head**, generate one 4-column, strictly orthographic, equal-scale, pure-white-background **bald head sheet** (`r1_head/input/bald_sheet.png`, left-to-right: Front, Character-Left, Character-Right, Back; hair/hats/eyelash ridges/props/text/cast shadows removed; closed neutral lips; aligned crown/eye-line/chin/neck-bottom), then slice at identical height bounds into `front.png`, `left.png`, `right.png`, `back.png`.
   - Label every generated sheet as `generated hypothesis`, verify proportions against canonical views, and pause at **Gate 1**.
 
-### 1.3 Local Clean Core and optional reference models
+### 1.3 Local Clean Core and supplied model roles
 
-**Gate 1 delivers images and a plan.** Show the actual `refs/components/` crops or approved generated sheets, missing angles, donor choice, model roles, round order and deferred dependencies. If generation is unavailable, finish the usable local crops and mark the missing views. An audit alone is insufficient. Ask for visual sign-off before R1. Gate 1 does not depend on a rig, transferred keys, external generation, optional reference renders or export tests.
+**Gate 1 delivers images and a plan, but does not block the first supplied-model checkpoint.** Show the usable `refs/components/` crops or approved generated sheets, missing angles, model roles, round order and deferred dependencies. Prepare only the component views needed for the next modeling decision; do not generate a complete reference pack by default. If generation is unavailable, use local crops and mark missing views. An audit alone is insufficient. Ask for visual sign-off before a new user-sensitive decision, not again for an already approved source/reuse plan. Gate 1 does not depend on a completed rig, transferred keys, external generation, reference renders or export tests.
 
 1. **Independent roles.** In `assets/clean_core/<gender>/`, `<gender>.blend` supplies `Face` and the R2 `Frame` body, hands, weights and skeleton. `anchors.json` maps eyes, brows and neck on the source topology. `core.json` lists expression names and peaks. `<gender>.vrm` is a comparison copy. Check `SHA256SUMS.txt` when present. Confirm `Face`, `Frame`, skeleton and keys in an isolated Blender process with auto-execution disabled before reuse. Reproject anchors on changed topology. Follow the actual donor's expression inventory. Five eye controls are added in R1.
-   - A static GLB without skin or morphs (including Hunyuan output) is optional silhouette, proportion or clothing reference. Pair it with the selected donor. Skip optional isolation renders unless they resolve a specific modeling decision. Never wait for this mesh to provide expressions or bones.
-   - For other models, verify only the capabilities needed for the intended use. A rigged model still needs an applicable license and compatible topology. If no suitable donor is available, propose an authorized alternative and present Gate 1 with transfer pending.
-2. **Reuse the clean foundation, rebuild character-defining identity (anti-reskin rule)**:
+   - A static GLB without skin or morphs (including Hunyuan output) cannot directly provide skeletal motion or expressions. When the user names it as the starting model, it is the primary visual/shape source, not an optional silhouette reference. Preserve it and assess reusable parts; pair it with a separately selected deformation foundation. Lack of rigging is not a reason to discard its geometry or delay the appearance checkpoint.
+   - Check the actual reuse permissions once. Verify only model capabilities needed for the intended use. A rigged model is still only a candidate until its license, topology and representative motion are checked. If no suitable donor is available, continue local appearance work and identify the exact animation dependency that remains blocked.
+2. **Reuse the clean foundation, fit character-defining identity (anti-reskin rule)**:
    - **Prefer reusing / adapting**: Clean anime head/face edge-loop topology, body proportions, hands, humanoid skeleton/weights, expression semantics (`anchors.json` / `core.json`), and anime toon shader / normal-transfer setups.
-   - **Must rebuild or heavily reshape to canonical 3-views**: Hair clumps/bangs, eye shapes & facial textures, signature outfits/collars/pleats, and distinctive accessories—never produce a lazy reskin.
+   - **Must match to canonical 3-views**: Hair clumps/bangs, eye shapes & facial textures, signature outfits/collars/pleats, and distinctive accessories. Reuse and reshape supplied geometry when it already helps; rebuild only the mismatching or deformation-incompatible portions. In a continuation, R1/R3/R2/R4 are craft specializations, not an instruction to throw away the supplied model and restart each part from blank.
 3. **Provenance & usage scope**: Record every reused asset's path, readme/comment license terms, and distribution scope in `asset_manifest.md` (and `asset_credits.md` for CC-BY). Never redistribute restricted Clean Core or third-party PMX binaries publicly.
 
 ---
@@ -161,14 +175,14 @@ Preserve natural 3D cheek fullness, orbital curvature, and jawline from ±35°/�
 
 ### 3. Restrained Anime Lips, Mouth Interior & Expression Transfer
 - Keep resting lips as a clean, restrained, closable anime line (no thick realistic protruding lips). Build deep mouth cavity, upper/lower teeth, and single-shell tongue; verify zero teeth poke-through when closed and zero back-wall gaps on wide open.
-- Transfer expressions from `clean_core/<gender>` using `anchors.json` and verify against `core.json` `peaks_mm` (female 191 + 5 = 196, male 193 + 5 = 198, excluding Basis; all non-Basis weights reset to 0). Bake morph targets into every driven mesh (not just the main face).
+- While head topology is still changing, use a small pilot set (blink, jaw open, smile) to prove the direction on the actual face surfaces. After topology is stable, transfer the full expression inventory from `clean_core/<gender>` using `anchors.json` and verify against `core.json` `peaks_mm` (female 191 + 5 = 196, male 193 + 5 = 198, excluding Basis; all non-Basis weights reset to 0). Bake morph targets into every driven mesh (not just the main face). The full inventory is required for the animatable profile, but does not block the first appearance checkpoint.
 - Keep the neck bottom as a single open, horizontal, non-branching ordered loop; record vertex order, centerline, perimeter, Z delta, and vertex groups.
 
-### 4. Dual-Mask Pixel-Level Eye QA (Mandatory)
+### 4. Focused Dual-Mask Eye QA
 Render original-resolution orthographic targets, readback projections, and red-cyan diff overlays in `qa/` (red = missing, cyan = extra):
 - **Mask A (Eye Opening)**: All visible inner-eye layers inside the eyelids (sclera, iris, pupil). Check inner corner, peak arch, outer opening, and sclera margin.
 - **Mask B (Peri-ocular Ink Lines)**: Upper/lower eyeliner, outer corner fold, and all eyelash clusters (exclude brows, iris outline, hair).
-- Report per-eye, per-mask `IoU`, missing/extra pixels, mean/P95/max bidirectional boundary distance (px). Target ~1 px error on clean primary contours; fix Mask A before Mask B.
+- Report per-eye, per-mask `IoU`, missing/extra pixels, mean/P95/max bidirectional boundary distance (px) as diagnostics. These numbers locate differences; they are not automatic likeness gates or a target for endless pixel chasing. Correct the largest visible eye-shape/expression mismatch first, then have the user judge likeness.
 
 ---
 
@@ -181,7 +195,7 @@ Work in `workspace/<CHAR_ID>/r3_hair/` using native Blender curves, meshes, mate
   2. **Continuous Dome Crown**: Build a smooth, unified dome with shallow, thick, slightly arched overlapping tiles following one shared hair flow—eliminate garlic-clove/banana-bunch grooves or "headband" step seams across the top.
   3. **Hidden Roots & Varied Tips**: Taper and bury every sub-clump root inside the parent layer (verify from rear/below for zero blunt stumps). Vary tip length, thickness, and taper naturally.
 - **Spherical-Proxy Normal Transfer (Anti-Headband Rule)**: After locking geometry, transfer smooth normals from a skull-fitted sphere/ellipsoid proxy onto the crown and upper outer hair surfaces, blending back to native clump normals along the lower sides and tips. Bake into custom split normals and remove runtime proxy dependencies. Verify under orbiting raking side light that the specular band flows seamlessly across crown layers with zero dark seams.
-- **Unified Hair Shading & Secondary Bones**: UV-unwrap root-to-tip with one cohesive base color + subtle strand variation. Add secondary hair bone chains under `Head` (bangs, side locks, rear/tails) and run BVH triangle-mesh intersection checks across neutral, head turns, pitch, and expressions (**0 critical head-hair intersections**).
+- **Unified Hair Shading & Secondary Bones**: UV-unwrap root-to-tip with one cohesive base color + subtle strand variation. Add secondary hair bone chains under `Head` (bangs, side locks, rear/tails). Smoke-test actual strands with a head turn and light sway early; after geometry lock, run focused BVH checks across neutral, head turns and pitch. Run full expression/collider playback at assembly/final acceptance, not after every hair edit.
 
 ---
 
@@ -221,7 +235,7 @@ Work in `workspace/<CHAR_ID>/r4_outfit/`. Build garments inner-to-outer (basewea
 
 ## Dual-Process Readback, Review Book & Final Handoff (Gate 4)
 
-For every round (and mandatory at final handoff):
+For a local iteration, save/read the `.blend`, render the changed views, and test only the affected component. When a round produces an exchange export, smoke-import that export and verify the feature changed in that round. Do not run the full dual-process, all-expression, all-pose suite after every edit. Run the complete independent readback at final handoff, and rerun a narrower export check when export settings or an affected feature changes:
 
 1. **Dual-Process Independent Empty-Scene Readback**:
    - Launch two fresh background Blender processes: Process A opens `<round>.blend`; Process B imports `<round>.glb` or `<round>.vrm` into an empty scene.
@@ -250,7 +264,7 @@ workspace/<CHAR_ID>/
 
 ## Bundled Scripts
 
-- `scripts/discover_assets.py` locates local studio files, checks donor metadata, suggests artwork and a workspace, and classifies optional GLB references. It reads files without opening Blender or creating a project.
+- `scripts/discover_assets.py` locates local studio files, checks donor metadata, suggests artwork and a workspace, and distinguishes a named appearance source from visual references while reporting whether GLB deformation data was detected. It reads files without opening Blender or creating a project.
 - `scripts/slice_turnaround.py`: Slices clean, evenly spaced, light-background sheets with a known view order (visually verify every crop).
 - `scripts/compare_fixed.py`: Fixed pixel-frame comparison (requires Python, NumPy, Pillow; optional OpenCV). Rejects mismatched dimensions without independent cropping/recentering.
 - `scripts/compare_turnaround.py`: Legacy subject-normalizing helper retained for rough inspection only; do not use for fixed-camera alignment or likeness judgment.
@@ -258,13 +272,13 @@ workspace/<CHAR_ID>/
 ## First-Run Prompt Template
 
 ```text
-Use blender-3view-anime-modeling V6.2 for this project.
+Use blender-3view-anime-modeling V6.3 for this project.
 
 Character ID: <CHAR_ID>
 Project and sources: use the current project and supplied art or discover local turnaround candidates.
 Delivery profile: <Web/Game .glb | Blender Render | Animatable VRM 1.0 / PMX / Unity>
 Relay order: R1 -> R3 -> R2 -> R4
-Clean Core: auto-discover. Treat static reference meshes as optional.
+Clean Core: auto-discover for deformation/topology candidates. Any user-designated starting model remains the primary appearance source even when it is static.
 2D references: prefer gpt-image-playground with source images at 2K, then codex-image2 if unavailable.
 Approved 2D uploads/providers and fallback model: <none unless explicitly approved>
 Allowed 3D generation: <local Hunyuan3D-2 / Tripo P2 / none; prefer textured mesh for complex components>
@@ -272,5 +286,20 @@ Allowed 3D generation: <local Hunyuan3D-2 / Tripo P2 / none; prefer textured mes
 Start with Phase 0-1: inspect canonical views and any local Clean Core / reference models,
 prepare colored pure-white-background component 3-views under refs/components/, and stop at
 Gate 1 for approval before R1 bald head construction. Follow all 4 human review gates and run
-dual-process independent readback + offline review/index.html after each round.
+focused checks at each round, then complete dual-process independent readback +
+offline review/index.html for the final delivery.
+```
+
+For a user-supplied starting model, replace the final paragraph above with:
+
+```text
+The supplied model is the named appearance starting point. Preserve it and make a working copy.
+Use the canonical turnaround as the appearance authority; do not discard useful supplied
+geometry, hair or clothing just because it lacks bones or shape keys. In the first focused
+work block, deliver an editable scene and fixed-camera renders with one meaningful visual
+improvement. Choose the deformation foundation early, then test representative motion on
+actual candidate surfaces before detailing the whole character. Do not repeat whole-mesh
+automatic-weight variants. Complete the requested rig, expressions, secondary motion and
+target-format export in their proper rounds. Each iteration ends with a new saved checkpoint
+and comparison render; stop a failed diagnostic branch after two attempts and change strategy.
 ```

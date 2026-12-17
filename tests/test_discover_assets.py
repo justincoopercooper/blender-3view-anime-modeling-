@@ -44,11 +44,27 @@ class DiscoveryTests(unittest.TestCase):
         art.parent.mkdir(parents=True)
         art.touch()
         result = discover(self.project, 'nova', 'female', [self.skill, self.studio], [self.model()])
-        self.assertEqual(result['references'][0]['role'], 'silhouette_only')
+        self.assertEqual(result['references'][0]['role'], 'visual_reference')
+        self.assertEqual(result['references'][0]['deformation_status'], 'none_detected')
         self.assertEqual(result['cores']['female']['folder'], str(donor))
         self.assertEqual(result['source_candidates'], [str(art)])
         self.assertEqual(result['workspace_suggestion'], str(self.studio / 'workspace/nova'))
         self.assertFalse((self.studio / 'workspace').exists())
+
+    def test_named_static_starting_model_remains_appearance_source(self):
+        model = self.model()
+        result = discover(
+            self.project, 'nova', 'female', [self.skill],
+            starting_model=model,
+        )
+        self.assertEqual(result['starting_model']['role'], 'appearance_source')
+        self.assertEqual(result['starting_model']['deformation_status'], 'none_detected')
+        self.assertEqual(result['next_step'], 'first_visible_checkpoint')
+
+    def test_unrigged_reference_is_not_misclassified_as_silhouette_only(self):
+        result = reference_role(self.model())
+        self.assertEqual(result['role'], 'visual_reference')
+        self.assertEqual(result['deformation_status'], 'none_detected')
 
     def test_bad_reference_missing_core_still_returns_local_work(self):
         path = self.model()
@@ -80,7 +96,8 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_morphs_do_not_prove_donor_compatibility(self):
         role = reference_role(self.model(targets=[{'POSITION': 1}]))
-        self.assertEqual(role['role'], 'optional_reference')
+        self.assertEqual(role['role'], 'visual_reference')
+        self.assertEqual(role['deformation_status'], 'data_present_unverified')
 
     def test_invalid_character_id(self):
         with self.assertRaises(ValueError):

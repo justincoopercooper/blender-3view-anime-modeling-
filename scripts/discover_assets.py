@@ -94,9 +94,13 @@ def find_cores(roots, actor: str | None) -> dict:
     return {'cores': selected, 'issues': issues}
 
 
-def reference_role(path: Path) -> dict:
-    # Inspect only the GLB JSON header. A reference can never replace core discovery.
-    result = {'path': str(path), 'role': 'optional_reference'}
+def reference_role(path: Path, starting: bool = False) -> dict:
+    # Inspect only the GLB JSON header. Presence of deformation data is not proof of compatibility.
+    result = {
+        'path': str(path),
+        'role': 'appearance_source' if starting else 'visual_reference',
+        'deformation_status': 'uninspected',
+    }
     if path.suffix.lower() != '.glb':
         return result
     try:
@@ -109,14 +113,19 @@ def reference_role(path: Path) -> dict:
         parts = [p for mesh in data.get('meshes', []) for p in mesh.get('primitives', [])]
         skinned = bool(data.get('skins')) or any(
             {'JOINTS_0', 'WEIGHTS_0'}.intersection(p.get('attributes', {})) for p in parts)
-        if parts and not skinned and not any(p.get('targets') for p in parts):
-            result['role'] = 'silhouette_only'
+        morphs = any(p.get('targets') for p in parts)
+        result.update(
+            skin_data_present=skinned,
+            morph_targets_present=morphs,
+            deformation_status='data_present_unverified' if skinned or morphs else 'none_detected',
+        )
     except (OSError, ValueError, struct.error, AttributeError, TypeError) as exc:
         result['issue'] = str(exc)
     return result
 
 
-def discover(project: Path, character: str, actor: str | None, roots, models=()) -> dict:
+def discover(project: Path, character: str, actor: str | None, roots, models=(),
+             starting_model: Path | None = None) -> dict:
     if not character or character in ('.', '..') or any(c in character for c in '/\\:'):
         raise ValueError('Use a single character ID')
     roots = list(dict.fromkeys(path.absolute() for path in roots))
@@ -140,9 +149,14 @@ def discover(project: Path, character: str, actor: str | None, roots, models=())
             path = directory / (stem + ext)
             if path.is_file():
                 images.append(str(path))
-    report.update(workspace_suggestion=str(workspace), source_candidates=list(dict.fromkeys(images)),
-                  references=[reference_role(path) for path in models],
-                  next_step='prepare_gate_1_components_and_plan')
+    report.update(
+        workspace_suggestion=str(workspace),
+        source_candidates=list(dict.fromkeys(images)),
+        references=[reference_role(path) for path in models],
+        starting_model=reference_role(starting_model, starting=True) if starting_model else None,
+        next_step='first_visible_checkpoint' if starting_model
+        else 'prepare_gate_1_components_and_plan',
+    )
     return report
 
 
@@ -153,9 +167,14 @@ def main():
     parser.add_argument('--project', type=Path, default=Path.cwd())
     parser.add_argument('--studio', type=Path)
     parser.add_argument('--model', action='append', type=Path, default=[])
+    parser.add_argument('--starting-model', type=Path,
+                        help='User-designated appearance starting point; inspect deformation separately.')
     args = parser.parse_args()
     project = args.project.resolve()
-    report = discover(project, args.character, args.actor, studio_roots(project, args.studio), args.model)
+    report = discover(
+        project, args.character, args.actor, studio_roots(project, args.studio),
+        args.model, args.starting_model,
+    )
     print(json.dumps(report, indent=2))
 
 
