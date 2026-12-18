@@ -43,7 +43,6 @@ R4 分层 PBR 衣装、鞋靴与可脱外层
 设定图 workspace/xxx(角色名字)/reference/sheet.png。先检查依赖与母版。
 按 R1 → R3 → R2 → R4 逐轮执行，输入只读，输出放 workspace/xxx(角色名字)/。
 从 R1 的光头四视图开始。
-R1 头部灰模默认通过已连接的内置浏览器使用腾讯混元 3D Studio 网页版，按“高模生成 → 低模拓扑（约 8000 四边面）→ 导出 FBX/OBJ”获取四边面头壳（以网页实际提供的控件为准）。
 每轮用两个独立空场进程回读，交付中文离线审阅册、报告和实测数据。
 未通过的项目先修复再继续，不把未测项写成通过。
 最终交付 workspace/xxx(角色名字)/r4_outfit/character.blend 和 character.vrm。
@@ -59,7 +58,7 @@ R1 头部灰模默认通过已连接的内置浏览器使用腾讯混元 3D Stud
 | [VRM Add-on for Blender](https://github.com/saturday06/VRM-Addon-for-Blender/releases) | 参考版本 4.10.5。启用插件，空场导入获授权的 VRM，再用自己的测试件试导出 VRM 1.0 |
 | Python 3.11+ 与按需使用的 Node.js | 本地检查只需 Python。制作脚本按需安装 NumPy、Pillow 等。客户端或查看器有要求时使用匹配的 Node.js LTS |
 | 能执行脚本与视觉审图的 Coding Agent | 能读工作区、运行 Blender Python、查看实际渲染图和差值图。平台不支持直接操作时可分步运行脚本并返回审图 |
-| 多视图生图工具与腾讯混元 3D | 仅 R1 头部灰模使用，默认通过已连接的内置浏览器操作官方 3D Studio 网页版，按“高模生成 → 低模拓扑 → 导出 FBX/OBJ”获取四边面头壳；只上传授权的四张衍生光头视图及本轮生成的高模头壳，不上传原画或 Clean Core。界面未提供的参数要如实记录；四边面比例与眼口布线须由 Blender 实测确认。若在线重拓扑额度不足或仅有免费站导出的高模三角面，可用随包脚本 `scripts/remesh_quad.py` 调用本地免费方案补齐：Blender 内置 `QuadriFlow Remesh`（`--engine quadriflow` / `quadriflow-remesh` CLI）或开源工具 [Instant Meshes](https://github.com/wjakob/instant-meshes)（`--engine instant-meshes` / `Instant Meshes.exe`）快速洗出可控面数的四边面 OBJ/FBX。MCP 仅在网页不可用或用户明确选择时作为备选 |
+| 多视图生图工具与 3D 头部灰模工具（混元 3D / Tripo / 本地重拓扑） | 仅 R1 素材阶段使用。可用腾讯混元 3D Studio（高模生成 → 低模四边面拓扑 → 导出 FBX/OBJ）或 Tripo Smart Mesh P2 获取四边面头壳；已有合法同源输入直接复用。仅有高模三角面时可用随包 `scripts/remesh_quad.py`（Blender `QuadriFlow Remesh` 或 `Instant Meshes`）本地转四边面 |
 
 ## 目录速查
 

@@ -11,15 +11,11 @@ description: 制作日系角色第一轮无发纯头，适用于从三视图准�
 
 1. 用原画正面大头像锁定身份，三视图锁定耳、颅顶、下颌和侧面。生成**一张**纯白底、严格正交、四列同尺度的无发图，左至右为 Front、角色左侧、角色右侧、Back。完全光头，补出被遮挡的头皮、双耳和后脑。眼周可保留平面线索，去掉睫毛凸台、发际残片、妆饰、道具、文字、地影和夸张透视。静息闭唇，四列颅顶、眼线、下巴与颈底齐平。发现斜侧冒充侧面、左右颠倒或脸宽跳变，重做这张图。
 2. 原图存为 `input/bald_sheet.png`。用同一上下界等高裁切至 `input/front.png`、`input/left.png`、`input/right.png`、`input/back.png`，同尺度等留白，不逐列拉伸。用鼻尖朝向、耳形和不对称点核对左右。按工具的**视角字段**提交。若接口规定位置序为 front、left、back、right，先重排，不能直接使用画布列序。
-3. **默认用 Hunyuan 3D 网页版（3D Studio）按“高模生成 → 低模拓扑”两步获取四边面灰头。** 通过已连接的内置浏览器/Computer Use 打开腾讯官方 3D Studio，使用用户现有登录态：
-   - **第一步（高模生成）**：在「模型生成 → 高模生成」创建多视图任务，正视图为主图，角色左、角色右、背面按各自视角上传；关闭纹理生成，选择当前可用模型及最低面数档（如 `50k`）。若资产栏或本地已有可用的本轮高模头壳，直接复用，不重复消耗生成次数。
-   - **第二步（低模拓扑）**：进入左侧「低模拓扑」（PolyGen / 智能拓扑），选中刚生成的高模头壳执行重拓扑；有面型选项时选**四边面**，目标面数选最接近 **8000** 的档位，关闭纹理/贴图。仅当「低模拓扑」效果明显不达标或界面无该入口时，再考虑「模型生成 → 图生低模」重新生成。
-   - 界面未提供对应控件时如实记录，不把提示词描述当成参数设置。本技能已授权 R1 上传本轮生成的四张衍生光头视图，以及将本轮生成的高模头壳提交给混元「低模拓扑」，无需再次询问；不要上传整张原画、Clean Core 母版或无关素材。只使用账户已有额度，不购买或充值；若网页要求额外付费或购买额度，先停止并确认。仅当网页不可用或用户明确选择时才考虑 Hunyuan MCP，且须先确认 MCP 实际暴露所需控制项；不静默切换到 Tripo。
-4. **必须优先导出 FBX 或 OBJ 保留四边面**（例如 `input/head_quad.fbx` 或 `input/head_quad.obj`）作为主工作件，同时保留同源 `input/head.glb`（仅作几何对照，因 GLB/glTF 会强制三角化，不能用来保留或反推四边布线）及预览图；网页只返回一种格式时如实保留为原件，需要其他格式则标明派生转换。记录实际模型版本、高模与低模拓扑设置、输出格式、额度/费用提示、输入/输出哈希、顶点数、面数和三角/四边面统计。8000 是目标面数，只有网页明确支持并启用严格模式时才可按严格目标处理。导入 Blender 后先核查四边面比例、对称性、颈底环以及眼口周围是否已有可用环形布线。
-5. **本地免费四边面重拓扑路线（当在线低模拓扑额度不足、受付费限制、效果不达标，或仅取得免费站导出的高模三角面时）**：保留原始高模三角面为只读原件（如 `input/head_highpoly.obj` / `.glb`），统一调用随包脚本 `scripts/remesh_quad.py`（已自动处理 `.glb` 裂点焊合、法线统一、输入输出哈希与四边面比例统计）生成可控面数的四边面派生件（如 `input/head_quad_local.fbx` 或 `.obj`，不覆盖原件）：
-   - **Blender 内置 `QuadriFlow Remesh`（推荐，纯四边面且面数精准）**：直接运行 `python scripts/remesh_quad.py -i input/head_highpoly.glb -o input/head_quad_local.fbx --engine quadriflow -f 8000`（或已部署到 `PATH` 的快捷命令 `quadriflow-remesh -i ... -o ... -f 8000`；若输入网格存在非流形破面可加 `--voxel-fix` 先做体素清理）。
-   - **开源工具 `Instant Meshes`**（https://github.com/wjakob/instant-meshes，本地已安装 `Instant Meshes.exe` 并加入 `PATH`）：运行 `python scripts/remesh_quad.py -i input/head_highpoly.glb -o input/head_quad_local.fbx --engine instant-meshes -f 8000`（脚本会自动将 `.glb`/`.fbx` 转 `.obj`，并按纯四边面 4× 细分特性自动换算 `-f`；需要四边面主导模式时加 `--dominant`）。
-   - 导出后务必在 Blender 实测四边面比例、面数、对称性、轮廓/眼眶偏差与颈底环。核对单位与轴向后比较轮廓、眼眶和最近点差异。若 Hunyuan 网页和可用的 MCP 均不可用，报告具体缺失项，不静默切换到 Tripo。
+3. 获取原生四边面灰头（目标约 8000 四边面、关闭纹理，只上传授权的四张衍生光头视图；已有可用原件直接复用）：
+   - **混元 3D 路线（默认）**：用腾讯混元 3D Studio 网页版按“多视图高模生成 → 低模拓扑（四边面、约 8000 面）”生成，并优先导出 **FBX 或 OBJ** 保留四边面（如 `input/head_quad.fbx`）；已有高模时直接复用进入低模拓扑。
+   - **Tripo 路线（可选）**：若启用 Tripo MCP 的 Smart Mesh P2，按 `Nexus-v2`、`quad=true`、`face_limit=8000`、`texture=false` 同任务导出 `input/head.fbx` 与 `input/head.glb`。
+   - **本地免费重拓扑路线（当在线低模拓扑额度不足，或使用其他免费站导出的高模三角面时）**：保留原始高模为只读原件，运行随包脚本 `python scripts/remesh_quad.py -i <高模> -o input/head_quad_local.fbx --engine quadriflow -f 8000`（Blender 内置 `QuadriFlow Remesh` / `quadriflow-remesh` 命令）或 `--engine instant-meshes`（`Instant Meshes.exe`）生成纯四边面 FBX/OBJ。
+4. 保留原生四边面主工作件（FBX/OBJ）与同源对照件（如 `input/head.glb` 及官方预览，因 GLB 会强制三角化，不能用 GLB 代替四边面原件）。记录实际参数、哈希、顶点数和面型统计，导入 Blender 核对单位、轴向、四边面比例与轮廓后直接进入 B 节；**B 节每完成一步眼口与表情修改后必须实际渲染并查看正侧灰模和表情图，确认眼位、口腔位置和闭眼形变无穿模、无错位后再推进。**
 
 ## B · 正面找神韵，斜侧保体积
 
