@@ -16,9 +16,9 @@ description: 制作日系角色第一轮无发纯头，适用于从三视图准�
    - **第二步（低模拓扑）**：进入左侧「低模拓扑」（PolyGen / 智能拓扑），选中刚生成的高模头壳执行重拓扑；有面型选项时选**四边面**，目标面数选最接近 **8000** 的档位，关闭纹理/贴图。仅当「低模拓扑」效果明显不达标或界面无该入口时，再考虑「模型生成 → 图生低模」重新生成。
    - 界面未提供对应控件时如实记录，不把提示词描述当成参数设置。本技能已授权 R1 上传本轮生成的四张衍生光头视图，以及将本轮生成的高模头壳提交给混元「低模拓扑」，无需再次询问；不要上传整张原画、Clean Core 母版或无关素材。只使用账户已有额度，不购买或充值；若网页要求额外付费或购买额度，先停止并确认。仅当网页不可用或用户明确选择时才考虑 Hunyuan MCP，且须先确认 MCP 实际暴露所需控制项；不静默切换到 Tripo。
 4. **必须优先导出 FBX 或 OBJ 保留四边面**（例如 `input/head_quad.fbx` 或 `input/head_quad.obj`）作为主工作件，同时保留同源 `input/head.glb`（仅作几何对照，因 GLB/glTF 会强制三角化，不能用来保留或反推四边布线）及预览图；网页只返回一种格式时如实保留为原件，需要其他格式则标明派生转换。记录实际模型版本、高模与低模拓扑设置、输出格式、额度/费用提示、输入/输出哈希、顶点数、面数和三角/四边面统计。8000 是目标面数，只有网页明确支持并启用严格模式时才可按严格目标处理。导入 Blender 后先核查四边面比例、对称性、颈底环以及眼口周围是否已有可用环形布线。
-5. **本地免费四边面重拓扑路线（当在线低模拓扑额度不足、受付费限制、效果不达标，或仅取得免费站导出的高模三角面时）**：保留原始高模三角面为只读原件（如 `input/head_highpoly.obj` / `.glb`），在本地生成可控面数的四边面派生件（如 `input/head_quad_local.obj` 或 `.fbx`，不覆盖原件）并记录参数与统计：
-   - **Blender 内置 `QuadriFlow Remesh`**：直接将高模三角面转为纯四边面且面数可控，命令行/脚本可用 `bpy.ops.object.quadriflow_remesh(target_faces=8000, use_mesh_symmetry=True, smooth_normals=True)`。
-   - **开源工具 `Instant Meshes`**（https://github.com/wjakob/instant-meshes，本地已安装 `Instant Meshes.exe` 并加入 `PATH`）：支持 GUI 与批处理命令行，数秒内将高模三角面洗成干净四边面。注意纯四边面默认模式会将中间面细分约 4 倍，目标约 8000 纯四边面时传入 `-f 2000`（如 `Instant Meshes.exe -f 2000 -S 2 -d -o input/head_quad_local.obj input/head_highpoly.obj`）；四边面主导模式加 `-D` 则直接按目标面数传入（如 `-D -f 8000`）。输入若为 `.glb`，先由 Blender 转为 `.obj` 再送入。
+5. **本地免费四边面重拓扑路线（当在线低模拓扑额度不足、受付费限制、效果不达标，或仅取得免费站导出的高模三角面时）**：保留原始高模三角面为只读原件（如 `input/head_highpoly.obj` / `.glb`），统一调用随包脚本 `scripts/remesh_quad.py`（已自动处理 `.glb` 裂点焊合、法线统一、输入输出哈希与四边面比例统计）生成可控面数的四边面派生件（如 `input/head_quad_local.fbx` 或 `.obj`，不覆盖原件）：
+   - **Blender 内置 `QuadriFlow Remesh`（推荐，纯四边面且面数精准）**：直接运行 `python scripts/remesh_quad.py -i input/head_highpoly.glb -o input/head_quad_local.fbx --engine quadriflow -f 8000`（或已部署到 `PATH` 的快捷命令 `quadriflow-remesh -i ... -o ... -f 8000`；若输入网格存在非流形破面可加 `--voxel-fix` 先做体素清理）。
+   - **开源工具 `Instant Meshes`**（https://github.com/wjakob/instant-meshes，本地已安装 `Instant Meshes.exe` 并加入 `PATH`）：运行 `python scripts/remesh_quad.py -i input/head_highpoly.glb -o input/head_quad_local.fbx --engine instant-meshes -f 8000`（脚本会自动将 `.glb`/`.fbx` 转 `.obj`，并按纯四边面 4× 细分特性自动换算 `-f`；需要四边面主导模式时加 `--dominant`）。
    - 导出后务必在 Blender 实测四边面比例、面数、对称性、轮廓/眼眶偏差与颈底环。核对单位与轴向后比较轮廓、眼眶和最近点差异。若 Hunyuan 网页和可用的 MCP 均不可用，报告具体缺失项，不静默切换到 Tripo。
 
 ## B · 正面找神韵，斜侧保体积
