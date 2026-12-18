@@ -42,6 +42,7 @@ R4 分层 PBR 衣装、鞋靴与可脱外层
 以当前 README.md 所在目录为项目根，读取skills/anime-character-pipeline/SKILL.md。
 设定图 workspace/xxx(角色名字)/reference/sheet.png。先检查依赖与母版。
 按 R1 → R3 → R2 → R4 逐轮执行，输入只读，输出放 workspace/xxx(角色名字)/。
+从 R1 的光头四视图开始。
 R1 头部灰模优先走混元 3D，按四视图、白模、8000 面设置生成。
 每轮用两个独立空场进程回读，交付中文离线审阅册、报告和实测数据。
 未通过的项目先修复再继续，不把未测项写成通过。
