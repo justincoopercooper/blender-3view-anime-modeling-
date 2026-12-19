@@ -58,7 +58,7 @@ R4 分层 PBR 衣装、鞋靴与可脱外层
 | [VRM Add-on for Blender](https://github.com/saturday06/VRM-Addon-for-Blender/releases) | 参考版本 4.10.5。启用插件，空场导入获授权的 VRM，再用自己的测试件试导出 VRM 1.0 |
 | Python 3.11+ 与按需使用的 Node.js | 本地检查只需 Python。制作脚本按需安装 NumPy、Pillow 等。客户端或查看器有要求时使用匹配的 Node.js LTS |
 | 能执行脚本与视觉审图的 Coding Agent | 能读工作区、运行 Blender Python、查看实际渲染图和差值图。平台不支持直接操作时可分步运行脚本并返回审图 |
-| 多视图生图工具与 3D 头部灰模工具（混元 3D / Tripo / 本地重拓扑） | 仅 R1 素材阶段使用。可用腾讯混元 3D Studio（高模生成 → 低模四边面拓扑 → 导出 FBX/OBJ）或 Tripo Smart Mesh P2 获取四边面头壳；已有合法同源输入直接复用。仅有高模三角面时可用随包 `scripts/remesh_quad.py`（Blender `QuadriFlow Remesh` 或 `Instant Meshes`）本地转四边面 |
+| 多视图生图工具与 3D 头部灰模工具（混元高模+本地 Instant Meshes / Tripo P2） | 仅 R1 素材阶段使用。可用**腾讯混元 3D Studio 高模生成（50k、关闭纹理、导出 GLB）→ 本地 `scripts/remesh_quad.py --engine instant-meshes -f 8000` 转纯四边面 FBX**（跳过容易把网洗碎的混元网页低模拓扑 V3.0），或使用 **Tripo Smart Mesh P2** 直接导出单连通四边面 FBX；已有通过流形门禁的同源输入直接复用 |
 
 ## 目录速查
 

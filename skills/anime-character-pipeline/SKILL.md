@@ -23,7 +23,7 @@ description: 从获授权的日系角色三视图规划并执行四轮 Blender �
 ## 开工检查
 
 - 在 Windows、macOS 或 Linux 使用可执行 Python、控制 Blender、审阅图像的 Coding Agent。推荐 Blender 5.2.5 LTS 或经验证兼容的更高版本、VRM Add-on for Blender、Python 3.11+。以空场确认可导入 FBX、GLB、VRM 并能导出 VRM 1.0。按脚本需要准备 NumPy、Pillow 等。Node.js 仅在所选客户端或查看器需要时启用。
-- 准备可控多视图的生图工具，以及 R1 头部四边面灰模工具（优先腾讯混元 3D Studio 网页版高模→低模四边面拓扑导出 FBX/OBJ，或 Tripo Smart Mesh P2；若仅有免费高模三角面，可用随包 `scripts/remesh_quad.py` 调用 Blender `QuadriFlow Remesh` 或 `Instant Meshes` 本地洗四边面）。已有完整且获授权的 R1 原件时直接复用，不重跑生成任务。缺少工具、必要授权或额度时指出缺项，完成可离线验证的部分，不能用示意图冒充成品。
+- 准备可控多视图的生图工具，以及 R1 头部四边面灰模工具（优先**腾讯混元 3D Studio 高模生成 50k 关闭纹理导出 GLB + 随包 `scripts/remesh_quad.py --engine instant-meshes -f 8000` 本地洗单连通纯四边面 FBX**，跳过容易洗碎网格的混元网页低模拓扑 V3.0；或使用 **Tripo Smart Mesh P2** 直接导出四边面 FBX）。已有完整、获授权且通过 A.4 流形门禁的 R1 原件时直接复用，不重跑生成任务。缺少工具、必要授权或额度时指出缺项，完成可离线验证的部分，不能用示意图冒充成品。
 - `<PROJECT_ROOT>` 是用户选定的解包根，独立于技能安装位置。下文路径相对该根，用本机路径库拼接。`<CHAR_ID>` 取单个安全目录名，`<REF_SHEET_PATH>` 指向授权设定图，`<gender>` 选 `female` 或 `male`。确认主视图、角色左右、不对称标志、目标尺寸和遮挡的推定区域。保留原始比例，透视图只作轮廓参考。
 - 读取 `assets/clean_core/<gender>/` 的 `<gender>.blend`、`anchors.json`、`core.json`，对照 `<gender>.vrm`。工作起点是获准使用的工程。若仅取得流程包，依 `BUILD_CLEAN_CORE.md` 在本机构建，记录接口差异，禁止把原包直接改名当母版。不要改写输入文件。
 
